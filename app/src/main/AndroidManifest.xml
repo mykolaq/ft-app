@@ -47,6 +47,7 @@
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.shkomaghdid.ft" />
         <package android:name="app.ft" />
+        <package android:name="app.ft.rustore" />
     </queries>
 
     <application

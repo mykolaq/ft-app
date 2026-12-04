@@ -515,6 +515,8 @@
     <string name="look_phone_style_about">شێوێ FT ل سەر ڤی مۆبایلی دگوهۆڕیت: شاشەیا سەرەکی و لیستا رێکخستنان. شاشەیا ترومبێلێ وەکی خوە دمینیت.</string>
     <string name="look_phone_classic">بنەرەتی</string>
     <string name="look_phone_modern">جۆرەکێ دی</string>
+    <string name="look_phone_glass">شوشێ تەماوی</string>
+    <string name="look_phone_glass_about">تەماویبوونەکا نیڤروون بۆ شریتێن ئەپی و پەنجەرەیێن هەلبژارتنێ ل سەر ڤی مۆبایلی زێدە دکەت. شاشەیا ترومبێلێ وەکی خوە دمینیت.</string>
     <string name="aa_show_return_button">نیشاندانا دوگما زڤڕینێ بۆ FT د Android Auto دا</string>
     <string name="aa_show_return_button_about">دوگمە تە دزڤرینیت بۆ FT بێی بڕینا Android Auto. بۆ زڤڕینێ بێی دوگما سەرئاڤ، FT/Exit د لیستا ئەپێ Android Auto دا تاقی بکە. تو دشێی ڤێ دوگمێ ژ ڤان رێکخستنێن مۆبایلا خۆ ڤەگەرینی.</string>
     <string name="aa_back_to_ft">زڤڕین بۆ FT</string>

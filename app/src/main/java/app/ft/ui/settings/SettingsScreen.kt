@@ -732,7 +732,7 @@ private fun TextSetting(label: String, initial: String, onChange: (String) -> Un
 /** Reusable toggle row backed by a Material3 [Switch]. */
 @Composable
 internal fun BoolSetting(label: String, initial: Boolean, detail: String? = null, onChange: (Boolean) -> Unit) {
-    var on by remember { mutableStateOf(initial) }
+    var on by remember(initial) { mutableStateOf(initial) }
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)

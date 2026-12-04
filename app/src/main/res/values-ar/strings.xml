@@ -515,6 +515,8 @@
     <string name="look_phone_style_about">يغير شكل FT على هذا الهاتف: الشاشة الرئيسية وقائمة الإعدادات. تبقى شاشة السيارة كما هي.</string>
     <string name="look_phone_classic">الافتراضي</string>
     <string name="look_phone_modern">بديل</string>
+    <string name="look_phone_glass">الزجاج المصنفر</string>
+    <string name="look_phone_glass_about">يضيف تمويهًا شبه شفاف لأشرطة التطبيق ونوافذ الاختيار على هذا الهاتف. تبقى شاشة السيارة كما هي.</string>
     <string name="aa_show_return_button">إظهار زر العودة إلى FT في Android Auto</string>
     <string name="aa_show_return_button_about">يعيدك الزر إلى FT دون قطع Android Auto. للعودة دون الزر العائم، جرّب FT/خروج في قائمة تطبيق Android Auto. يمكنك استعادة هذا الزر من هذه الإعدادات على هاتفك.</string>
     <string name="aa_back_to_ft">العودة إلى FT</string>

@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -6,21 +7,46 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val keystoreProps = Properties().apply {
-    val f = rootProject.file("keystore.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+data class SigningSpec(
+    val props: Properties,
+    val storeFile: File,
+) {
+    val isReady: Boolean
+        get() = props.getProperty("storePassword") != null && storeFile.exists()
 }
 
-val hasReleaseKeystore = keystoreProps.getProperty("storePassword") != null &&
-    rootProject.file(keystoreProps.getProperty("storeFile", "ft-release.jks")).exists()
+fun loadSigningSpec(candidates: List<File>, defaultStoreFileName: String): SigningSpec {
+    val propsFile = candidates.firstOrNull { it.exists() }
+    val props = Properties().apply {
+        if (propsFile != null) propsFile.inputStream().use { load(it) }
+    }
+    val rawStoreFile = props.getProperty("storeFile", defaultStoreFileName)
+    val configured = File(rawStoreFile)
+    val resolved = when {
+        configured.isAbsolute -> configured
+        propsFile != null -> File(propsFile.parentFile, rawStoreFile)
+        else -> rootProject.file(rawStoreFile)
+    }
+    return SigningSpec(props, resolved)
+}
 
+val githubSigning = loadSigningSpec(
+    candidates = listOf(rootProject.file("keystore.properties")),
+    defaultStoreFileName = "ft-release.jks",
+)
 // The Play build is signed with an upload key; Google Play signs what users install.
-val playKeystoreProps = Properties().apply {
-    val f = rootProject.file("keystore-play.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
-val hasPlayKeystore = playKeystoreProps.getProperty("storePassword") != null &&
-    rootProject.file(playKeystoreProps.getProperty("storeFile", "ft-upload.jks")).exists()
+val playSigning = loadSigningSpec(
+    candidates = listOf(rootProject.file("keystore-play.properties")),
+    defaultStoreFileName = "ft-upload.jks",
+)
+// Keep the RuStore keystore outside the repository by default so secrets are never tracked.
+val rustoreSigning = loadSigningSpec(
+    candidates = listOf(
+        rootProject.file("keystore-rustore.properties"),
+        File(System.getProperty("user.home"), ".keys/ft-rustore/keystore-rustore.properties"),
+    ),
+    defaultStoreFileName = "ft-rustore.jks",
+)
 
 android {
     namespace = "app.ft"
@@ -30,25 +56,23 @@ android {
         applicationId = "app.ft"
         minSdk = 29
         targetSdk = 36
-        versionCode = 211
-        versionName = "4.1.14-custom"
+        versionCode = 216
+        versionName = "4.1.19"
     }
 
     signingConfigs {
-        create("release") {
-            if (hasReleaseKeystore) {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile", "ft-release.jks"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
-            }
-        }
-        create("upload") {
-            if (hasPlayKeystore) {
-                storeFile = rootProject.file(playKeystoreProps.getProperty("storeFile", "ft-upload.jks"))
-                storePassword = playKeystoreProps.getProperty("storePassword")
-                keyAlias = playKeystoreProps.getProperty("keyAlias")
-                keyPassword = playKeystoreProps.getProperty("keyPassword")
+        mapOf(
+            "release" to githubSigning,
+            "upload" to playSigning,
+            "rustore" to rustoreSigning,
+        ).forEach { (configName, spec) ->
+            create(configName) {
+                if (spec.isReady) {
+                    storeFile = spec.storeFile
+                    storePassword = spec.props.getProperty("storePassword")
+                    keyAlias = spec.props.getProperty("keyAlias")
+                    keyPassword = spec.props.getProperty("keyPassword")
+                }
             }
         }
     }
@@ -64,6 +88,12 @@ android {
             applicationId = "com.shkomaghdid.ft"
             // Play needs a new code for every upload; 184 is already on Play.
             versionCode = 185
+            versionName = "4.1.14-custom"
+            buildConfigField("boolean", "PLAY", "true")
+        }
+        create("rustore") {
+            dimension = "store"
+            applicationId = "app.ft.rustore"
             buildConfigField("boolean", "PLAY", "true")
         }
     }
@@ -101,17 +131,30 @@ android {
     packaging {
         resources.excludes += setOf("META-INF/*.version", "META-INF/AL2.0", "META-INF/LGPL2.1", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
     }
+
+    applicationVariants.configureEach {
+        if (flavorName == "rustore") {
+            val typeSuffix = if (buildType.name == "release") "" else "-${buildType.name}"
+            outputs.configureEach {
+                (this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl)?.outputFileName =
+                    "FT-$versionName-$versionCode-rustore$typeSuffix.apk"
+            }
+        }
+    }
 }
 
 androidComponents {
-    onVariants(selector().withFlavor("store" to "github").withBuildType("release")) { variant ->
-        if (hasReleaseKeystore) {
-            variant.signingConfig.setConfig(android.signingConfigs.getByName("release"))
-        }
-    }
-    onVariants(selector().withFlavor("store" to "playstore").withBuildType("release")) { variant ->
-        if (hasPlayKeystore) {
-            variant.signingConfig.setConfig(android.signingConfigs.getByName("upload"))
+    val releaseSigningByFlavor = mapOf(
+        "github" to ("release" to githubSigning),
+        "playstore" to ("upload" to playSigning),
+        "rustore" to ("rustore" to rustoreSigning),
+    )
+    releaseSigningByFlavor.forEach { (flavor, config) ->
+        val (signingName, spec) = config
+        onVariants(selector().withFlavor("store" to flavor).withBuildType("release")) { variant ->
+            if (spec.isReady) {
+                variant.signingConfig.setConfig(android.signingConfigs.getByName(signingName))
+            }
         }
     }
 }
@@ -134,6 +177,7 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.4.0-alpha18")
     implementation("androidx.compose.material:material-icons-core:1.7.8")
     implementation("androidx.compose.ui:ui:1.8.2")
+    implementation("dev.chrisbanes.haze:haze:1.6.10")
     implementation("androidx.compose.foundation:foundation:1.8.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.1")

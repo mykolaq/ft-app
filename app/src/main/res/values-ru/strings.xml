@@ -533,6 +533,8 @@
     <string name="look_phone_style_about">Меняет оформление FT на этом телефоне: главный экран и список настроек. Экран автомобиля не меняется.</string>
     <string name="look_phone_classic">Стандартное</string>
     <string name="look_phone_modern">Альтернативное</string>
+    <string name="look_phone_glass">Матовое стекло</string>
+    <string name="look_phone_glass_about">Добавляет полупрозрачное размытие панелям приложения и всплывающим окнам выбора на этом телефоне. Экран автомобиля не меняется.</string>
     <string name="aa_show_return_button">Показывать кнопку возврата в FT в Android Auto</string>
     <string name="aa_show_return_button_about">Кнопка возвращает в FT без отключения Android Auto. Для возврата без плавающей кнопки попробуйте пункт FT/Выход в меню приложений Android Auto. Вернуть кнопку можно в этих настройках на телефоне.</string>
     <string name="aa_back_to_ft">Вернуться в FT</string>

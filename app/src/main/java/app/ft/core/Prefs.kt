@@ -219,6 +219,7 @@ class Prefs private constructor(context: Context, val profileId: String, private
 
     var language: String get() = str("language", ""); set(v) = set("language", v)
     var modernPhoneUi: Boolean get() = bool("modernPhoneUi", false); set(v) = set("modernPhoneUi", v)
+    var glassPhoneUi: Boolean get() = bool("glassPhoneUi", false); set(v) = set("glassPhoneUi", v)
     var themeMode: Int get() = int("themeMode", 0); set(v) = set("themeMode", v)
 
     var carName: String get() = str("carName", "FT"); set(v) = set("carName", v)
