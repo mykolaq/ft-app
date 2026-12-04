@@ -4,6 +4,9 @@ import app.ft.ui.play.PermissionsDisclosure
 import app.ft.core.LocalModernPhoneUi
 import androidx.compose.ui.unit.sp
 import app.ft.ui.components.FitText
+import app.ft.ui.components.LocalSheetBackdrop
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import app.ft.ui.car.CarStyles
 import android.Manifest
 import android.app.Activity
@@ -281,7 +284,8 @@ fun runtimePermissions(context: Context): Array<String> {
 @Composable
 fun FTRoot(onOpenAccessibility: () -> Unit, onOpenOverlay: () -> Unit, onExit: () -> Unit, showAaHelp: Boolean = true) {
     val modern by app.ft.core.PhoneStyle.modern.collectAsState()
-    androidx.compose.runtime.CompositionLocalProvider(LocalModernPhoneUi provides modern) {
+    val backdrop = if (modern) rememberHazeState() else null
+    androidx.compose.runtime.CompositionLocalProvider(LocalModernPhoneUi provides modern, LocalSheetBackdrop provides backdrop) {
         FTRootContent(onOpenAccessibility, onOpenOverlay, onExit, showAaHelp)
     }
 }
@@ -351,8 +355,11 @@ private fun FTRootContent(onOpenAccessibility: () -> Unit, onOpenOverlay: () -> 
     val barState = rememberTopAppBarState()
     val scroll = TopAppBarDefaults.pinnedScrollBehavior(barState)
     LaunchedEffect(screen, settingsPage) { barState.contentOffset = 0f }
+    val backdrop = LocalSheetBackdrop.current
     Scaffold(
-        modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
+        modifier = Modifier.fillMaxSize()
+            .then(if (backdrop != null) Modifier.hazeSource(backdrop) else Modifier)
+            .nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = {

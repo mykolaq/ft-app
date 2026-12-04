@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -41,15 +44,50 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.ft.ui.theme.Localized
 import kotlinx.coroutines.launch
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+
+internal val LocalSheetBackdrop = staticCompositionLocalOf<HazeState?> { null }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PickerSheet(sheet: SheetState, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val backdrop = LocalSheetBackdrop.current
+    val surface = MaterialTheme.colorScheme.surfaceContainer
+    val shape = BottomSheetDefaults.ExpandedShape
+    val glass = if (backdrop == null) Modifier else Modifier.clip(shape).hazeEffect(
+        state = backdrop,
+        style = HazeStyle(
+            backgroundColor = surface,
+            tint = HazeTint(surface.copy(alpha = 0.68f)),
+            blurRadius = 24.dp,
+            noiseFactor = 0.04f,
+            fallbackTint = HazeTint(surface.copy(alpha = 0.96f))
+        )
+    )
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheet,
+        modifier = glass,
+        shape = shape,
+        containerColor = if (backdrop == null) BottomSheetDefaults.ContainerColor else Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        content = content
+    )
+}
 
 /**
  * Selectable item model displayed by [OptionSheet] and [PickSetting].
@@ -130,7 +168,7 @@ fun OptionSheet(
             onDismiss()
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+    PickerSheet(sheet, onDismiss) {
         Localized {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
@@ -188,7 +226,7 @@ fun ListSheet(title: String, onDismiss: () -> Unit, header: (@Composable () -> U
             onDismiss()
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+    PickerSheet(sheet, onDismiss) {
         Localized {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
