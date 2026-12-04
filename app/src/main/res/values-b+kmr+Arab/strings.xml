@@ -614,4 +614,16 @@
     <string name="home_more_actions">کریارێن دی</string>
     <string name="app_exit">دەرکەفتن ژ بەرنامەیێ</string>
     <string name="app_exiting">FT دهێتە گرتن…</string>
+    <string name="car_layout_title">شێوازێ شاشەیا ترومبێلێ</string>
+    <string name="car_layout_classic">کلاسیکی</string>
+    <string name="car_layout_bento">بێنتۆ</string>
+    <string name="car_layout_rail">شریتێ لاوەکی</string>
+    <string name="car_layout_supercast">تەختەیا SuperCast</string>
+    <string name="car_layout_supercast_about">ئەپێ رێنیشاندانا زیندی ل تەنیشت دەمژمێر و کەشوهەوا و مۆزیکێ.</string>
+    <string name="car_glass_title">شوشێ تەماوی ل سەر شاشەیا ترومبێلێ</string>
+    <string name="car_glass_about">چارچوڤێ کارتێن نیڤروون و پاشبنەمایێ پێش-تەماوکری زێدە دکەت بێی بارگرانییا زێدە ل سەر GPU.</string>
+    <string name="car_eco_title">پاشەکەفتنا پاتریێ (SuperCast Eco)</string>
+    <string name="car_eco_about">پەنجەرەیێن SuperCast ب رێژەیا 75% نیشان ددەت دگەل پاراستنا قەبارەیێ رووکاری و کێمکرنا نویکرنا پاشبنەمای.</string>
+    <string name="car_launcher_screen_off">ڤەکوژاندنا شاشەیا مۆبایلی ل سەر ڕووکارێ FT</string>
+    <string name="car_launcher_screen_off_about">شاشەیا مۆبایلی تاری دکەت د دەمێ نیشاندانا ڕووکارێ FT ل سەر شاشەیا ترومبێلێ دەمێ هاریکارێ SuperCast کار دکەت. دوگمەیا پاوەرێ شاشەیێ ڤەدکەت.</string>
 </resources>

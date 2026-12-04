@@ -614,4 +614,16 @@
     <string name="home_more_actions">المزيد من الإجراءات</string>
     <string name="app_exit">الخروج من التطبيق</string>
     <string name="app_exiting">جارٍ إغلاق FT…</string>
+    <string name="car_layout_title">نمط شاشة السيارة</string>
+    <string name="car_layout_classic">كلاسيكي</string>
+    <string name="car_layout_bento">بينتو</string>
+    <string name="car_layout_rail">شريط جانبي</string>
+    <string name="car_layout_supercast">لوحة SuperCast</string>
+    <string name="car_layout_supercast_about">تطبيق الملاحة المباشر بجانب الساعة والطقس والموسيقى.</string>
+    <string name="car_glass_title">الزجاج المصنفر على شاشة السيارة</string>
+    <string name="car_glass_about">يضيف إطارات بطاقات شبه شفافة وخلفية مموهة مسبقًا دون عبء إضافي على المعالج الرسومي.</string>
+    <string name="car_eco_title">توفير البطارية (SuperCast Eco)</string>
+    <string name="car_eco_about">يشغّل نوافذ SuperCast بدقة 75% مع الحفاظ على حجم الواجهة ويقلل التحديثات الخلفية.</string>
+    <string name="car_launcher_screen_off">إطفاء شاشة الهاتف في مشغل FT</string>
+    <string name="car_launcher_screen_off_about">يطفئ شاشة الهاتف أثناء عرض واجهة FT على شاشة السيارة طالما يعمل مساعد SuperCast. زر التشغيل يضيء الشاشة مجددًا.</string>
 </resources>

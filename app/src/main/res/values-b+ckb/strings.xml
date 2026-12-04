@@ -614,4 +614,16 @@
     <string name="home_more_actions">کردارەکانی دیکە</string>
     <string name="app_exit">دەرچوون لە بەرنامە</string>
     <string name="app_exiting">FT دادەخرێت…</string>
+    <string name="car_layout_title">شێوازی شاشەی ئۆتۆمبێل</string>
+    <string name="car_layout_classic">کلاسیکی</string>
+    <string name="car_layout_bento">بێنتۆ</string>
+    <string name="car_layout_rail">شریتی لاوەکی</string>
+    <string name="car_layout_supercast">تەختەی SuperCast</string>
+    <string name="car_layout_supercast_about">ئەپی ڕێنیشاندەری زیندوو لە تەنیشت کاتژمێر و کەشوهەوا و میوزیک.</string>
+    <string name="car_glass_title">شووشەی تەماوی لەسەر شاشەی ئۆتۆمبێل</string>
+    <string name="car_glass_about">چوارچێوەی کارتی نیمچەڕوون و پاشبنەمای پێش-تەماوکراو زیاد دەکات بەبێ بارگرانی زیادە لەسەر GPU.</string>
+    <string name="car_eco_title">پاشەکەوتی پاتری (SuperCast Eco)</string>
+    <string name="car_eco_about">پەنجەرەکانی SuperCast بە ڕێژەی 75% پیشان دەدات لەگەڵ پاراستنی قەبارەی ڕووکار و کەمکردنەوەی نوێکردنەوەی پاشبنەما.</string>
+    <string name="car_launcher_screen_off">کوژاندنەوەی شاشەی مۆبایل لەسەر ڕووکاری FT</string>
+    <string name="car_launcher_screen_off_about">شاشەی مۆبایل تاریک دەکات لە کاتی پیشاندانی ڕووکاری FT لەسەر شاشەی ئۆتۆمبێل کاتێک یاریدەدەری SuperCast کار دەکات. دوگمەی پاوەر شاشەکە دادەگیرسێنێتەوە.</string>
 </resources>

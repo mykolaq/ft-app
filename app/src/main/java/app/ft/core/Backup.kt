@@ -25,7 +25,7 @@ object Backup {
         "aaWidth", "aaHeight", "aaFps", "aaDensity", "pictureSize", "videoWidth", "videoHeight",
         "videoFps", "videoMinFps", "pictureBitrate", "videoQpFloor", "carDensity", "aaCorner",
         "carAccent", "themeMode", "iccoaMicGain", "directions", "linkMode", "carJoinTimeoutSeconds",
-        "carColumns", "carNightAccent", "voiceAssistant", "wheelLongNext", "wheelLongPrev", "gearReverse",
+        "carColumns", "carLayout", "carNightAccent", "voiceAssistant", "wheelLongNext", "wheelLongPrev", "gearReverse",
         "gearPark", "gearReverseSound", "gearParkSound", "gearReverseLevel", "gearParkLevel", "supercastWay",
         "autoBackupInterval", "carAudioBufferSeconds"
     )
@@ -37,6 +37,7 @@ object Backup {
         "carShowLink", "carSongInfo", "modernPhoneUi", "glassPhoneUi", "autoConnect", "carBtReconnect",
         "showOtherDevicesInLogs", "vehicleCoordinateLogging", "swapTrackKeys", "carP2pAutoRole", "carP2pPhoneGroup",
         "carInfoRight", "carShowClock", "carShowMusic", "carShowAa", "carShowCarHome",
+        "carGlass", "carEco", "carLauncherScreenOff",
         "weatherFahrenheit", "speedMph", "carDayNight", "supercastOn", "supercastScreenOff", "supercastDockHidden"
     )
     private val stringKeys = setOf(
@@ -48,7 +49,7 @@ object Backup {
 
     /** Subset of visual/UI preference keys shared via `look` codes and links. */
     val LOOK_KEYS = listOf(
-        "carBackground", "carAccent", "carTiles", "carClock24", "carShowLink", "carSongInfo",
+        "carBackground", "carAccent", "carLayout", "carGlass", "carEco", "carTiles", "carClock24", "carShowLink", "carSongInfo",
         "carInfoRight", "carColumns", "carShowClock", "carShowMusic", "carShowAa", "carShowCarHome",
         "carWidgets", "weatherFahrenheit", "speedMph", "carDayNight", "carNightBackground", "carNightAccent",
         "aaCorner"

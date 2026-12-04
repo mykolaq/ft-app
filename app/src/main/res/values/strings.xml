@@ -615,4 +615,16 @@
     <string name="cars_default_buffer">CarLife music buffer · %1$d s</string>
     <string name="car_audio_buffer_input">Buffer size, s</string>
     <string name="settings_aa_setup_title">Android Auto Server</string>
+    <string name="car_layout_title">Car screen layout</string>
+    <string name="car_layout_classic">Classic</string>
+    <string name="car_layout_bento">Bento</string>
+    <string name="car_layout_rail">Side dock (Rail)</string>
+    <string name="car_layout_supercast">SuperCast dashboard</string>
+    <string name="car_layout_supercast_about">Live navigation app alongside clock, weather, and music.</string>
+    <string name="car_glass_title">Frosted glass on car screen</string>
+    <string name="car_glass_about">Adds translucent card borders and pre-blurred wallpaper without extra per-frame GPU load.</string>
+    <string name="car_eco_title">Battery saver (SuperCast Eco)</string>
+    <string name="car_eco_about">Renders SuperCast panes at 75% scale with proportional DPI and lowers idle widget refresh rates.</string>
+    <string name="car_launcher_screen_off">Turn off phone screen on FT launcher</string>
+    <string name="car_launcher_screen_off_about">Darkens the phone screen while projecting FT’s car screen when the SuperCast helper is running. Press the phone’s power button to wake it.</string>
 </resources>

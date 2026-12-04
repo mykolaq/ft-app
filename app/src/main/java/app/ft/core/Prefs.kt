@@ -204,6 +204,10 @@ class Prefs private constructor(context: Context, val profileId: String, private
     var aaCorner: Int get() = int("aaCorner", 0); set(v) = set("aaCorner", v)
     var carBackground: String get() = str("carBackground", "deep"); set(v) = set("carBackground", v)
     var carAccent: Int get() = int("carAccent", 0xFF5FE3C0.toInt()); set(v) = set("carAccent", v)
+    var carLayout: Int get() = int("carLayout", 0); set(v) = set("carLayout", v)
+    var carGlass: Boolean get() = bool("carGlass", false); set(v) = set("carGlass", v)
+    var carEco: Boolean get() = bool("carEco", true); set(v) = set("carEco", v)
+    var carLauncherScreenOff: Boolean get() = bool("carLauncherScreenOff", false); set(v) = set("carLauncherScreenOff", v)
     var carTiles: String get() = str("carTiles", "music,videos,youtube,maps,browser,apps"); set(v) = set("carTiles", v)
     var carClock24: Boolean get() = bool("carClock24", true); set(v) = set("carClock24", v)
     var carShowLink: Boolean get() = bool("carShowLink", false); set(v) = set("carShowLink", v)
@@ -358,7 +362,7 @@ class Prefs private constructor(context: Context, val profileId: String, private
             "carWpsPin", "carJoinTimeoutSeconds", "carP2pAutoRole", "carP2pPhoneGroup", "swapTrackKeys", "wheelLongNext", "wheelLongPrev", "voiceAssistant",
             "gearReverse", "gearPark", "gearReverseSound", "gearParkSound", "gearReverseLevel", "gearParkLevel",
             "pkgMaps", "pkgMusic", "pkgVideo", "pkgPhone", "openOnConnect", "openOnConnectSecond",
-            "carBackground", "carAccent", "carTiles", "carClock24", "carShowLink", "carSongInfo",
+            "carBackground", "carAccent", "carLayout", "carGlass", "carEco", "carLauncherScreenOff", "carTiles", "carClock24", "carShowLink", "carSongInfo",
             "carInfoRight", "carColumns", "carShowClock", "carShowMusic", "carShowAa", "carShowCarHome",
             "carWidgets", "weatherFahrenheit", "speedMph", "carDayNight", "carNightBackground", "carNightAccent",
             "supercastOn", "supercastScreenOff", "supercastApps", "supercastWay", "supercastDockHidden", "supercastSplit"
