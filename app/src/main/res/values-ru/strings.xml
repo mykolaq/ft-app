@@ -112,7 +112,18 @@
     <string name="car_p2p_label">Имя WiFi Direct (пусто = любой CarLife)</string>
     <string name="car_bt_label">Имя Bluetooth для автозапуска (пусто = любое)</string>
     <string name="car_bt_reconnect">Переподключать Bluetooth автомобиля</string>
-    <string name="car_bt_reconnect_about">До трёх попыток для каждого потерянного профиля, если последняя сопряжённая машина найдена поблизости. Лимит сбрасывается после минуты устойчивого соединения. При звуке через CarLife восстанавливается только Bluetooth для звонков. Машина должна быть видна в Bluetooth-поиске; поддержка зависит от телефона.</string>
+    <string name="car_bt_reconnect_about">До трёх попыток восстановить потерянный профиль, если сопряжённая машина видна в Bluetooth-поиске. Лимит сбрасывается после минуты устойчивого соединения. Поддержка зависит от телефона.</string>
+    <string name="car_bt_companion_title">Звонки по Bluetooth в режиме хотспота</string>
+    <string name="car_bt_companion_about">Один раз подтвердите привязку машины в Android. При запуске CarLife через хотспот Android сможет подключить разрешённые для этой машины профили Bluetooth, включая звонки.</string>
+    <string name="car_bt_companion_bind">Привязать машину в Android</string>
+    <string name="car_bt_companion_choose">Выберите сопряжённую машину</string>
+    <string name="car_bt_companion_bound">Машина привязана. Android сможет подключать её при запуске CarLife через хотспот.</string>
+    <string name="car_bt_companion_mismatch">В этом профиле запомнена другая машина. Удалите текущую привязку и привяжите запомненную машину.</string>
+    <string name="car_bt_companion_remove">Удалить привязку в Android</string>
+    <string name="car_bt_companion_enable_reconnect">Для автоматического подключения в режиме хотспота включите «Переподключать Bluetooth автомобиля».</string>
+    <string name="car_bt_companion_permission">Разрешите FT доступ к устройствам поблизости в настройках Android и попробуйте ещё раз.</string>
+    <string name="car_bt_companion_pair_first">Включите Bluetooth и выполните сопряжение с машиной в настройках Android, затем попробуйте ещё раз.</string>
+    <string name="car_bt_companion_failed">Android не смог выполнить операцию с привязкой машины. Попробуйте ещё раз.</string>
     <string name="car_pin_label">PIN-код WiFi Direct (пусто = WPS по кнопке)</string>
     <string name="car_swap_keys">Поменять местами кнопки «Следующий» и «Предыдущий» на руле</string>
     <string name="sound_bluetooth">Выводить звук через Bluetooth автомобиля</string>
@@ -626,4 +637,7 @@
     <string name="car_eco_about">Уменьшает рендер-буфер окон SuperCast до 75% с сохранением масштаба интерфейса и снижает частоту фоновых обновлений.</string>
     <string name="car_launcher_screen_off">Гасить экран телефона на лаунчере FT</string>
     <string name="car_launcher_screen_off_about">Отключает экран телефона при показе интерфейса FT на магнитоле, пока работает хелпер SuperCast. Кнопка питания снова включает экран.</string>
+    <string name="car_join_poll">Интервал проверки приглашения Wi-Fi Direct</string>
+    <string name="car_join_poll_about">Как часто FT проверяет состояние приглашения и группы во время подключения. Применяется со следующей попытки.</string>
+    <string name="car_join_poll_input">Интервал, с</string>
 </resources>

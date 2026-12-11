@@ -24,7 +24,7 @@ object Backup {
         "cmdPort", "videoPort", "mediaPort", "ttsPort", "vrPort", "touchPort", "aaPort", "aaSelfPort",
         "aaWidth", "aaHeight", "aaFps", "aaDensity", "pictureSize", "videoWidth", "videoHeight",
         "videoFps", "videoMinFps", "pictureBitrate", "videoQpFloor", "carDensity", "aaCorner",
-        "carAccent", "themeMode", "iccoaMicGain", "directions", "linkMode", "carJoinTimeoutSeconds",
+        "carAccent", "themeMode", "iccoaMicGain", "directions", "linkMode", "carJoinPollSeconds", "carJoinTimeoutSeconds",
         "carColumns", "carLayout", "carNightAccent", "voiceAssistant", "wheelLongNext", "wheelLongPrev", "gearReverse",
         "gearPark", "gearReverseSound", "gearParkSound", "gearReverseLevel", "gearParkLevel", "supercastWay",
         "autoBackupInterval", "carAudioBufferSeconds"

@@ -96,7 +96,18 @@
     <string name="car_p2p_label">اسم WiFi Direct (فارغ = أي CarLife)</string>
     <string name="car_bt_label">اسم البلوتوث للتشغيل التلقائي (فارغ = أي جهاز)</string>
     <string name="car_bt_reconnect">إعادة توصيل بلوتوث السيارة</string>
-    <string name="car_bt_reconnect_about">أثناء تشغيل FT، حاول إعادة الاتصال حتى ثلاث مرات بعد الانقطاع، فقط عند اكتشاف آخر سيارة مقترنة بالقرب منك. يجب أن تكون السيارة قابلة للاكتشاف عبر البلوتوث. يعتمد توفر الميزة على هاتفك.</string>
+    <string name="car_bt_reconnect_about">يحاول FT استعادة كل ملف تعريف منقطع حتى ثلاث مرات عند اكتشاف السيارة المقترنة بالقرب منك. يتجدد عدد المحاولات بعد دقيقة من الاتصال المستقر. يعتمد دعم الميزة على الهاتف.</string>
+    <string name="car_bt_companion_title">مكالمات البلوتوث في وضع نقطة الاتصال</string>
+    <string name="car_bt_companion_about">أكد ربط السيارة في Android مرة واحدة. عند تشغيل CarLife عبر نقطة الاتصال، يمكن لـ Android توصيل خدمات البلوتوث المفعلة لهذه السيارة، ومنها المكالمات.</string>
+    <string name="car_bt_companion_bind">ربط السيارة في Android</string>
+    <string name="car_bt_companion_choose">اختر السيارة المقترنة</string>
+    <string name="car_bt_companion_bound">تم ربط السيارة. يمكن لـ Android توصيلها عند تشغيل CarLife عبر نقطة الاتصال.</string>
+    <string name="car_bt_companion_mismatch">السيارة المرتبطة تختلف عن السيارة المحفوظة في هذا الملف. أزل الربط ثم اربط السيارة المحفوظة.</string>
+    <string name="car_bt_companion_remove">إزالة الربط في Android</string>
+    <string name="car_bt_companion_enable_reconnect">شغل خيار إعادة توصيل بلوتوث السيارة لاستخدام الاتصال التلقائي عبر نقطة الاتصال.</string>
+    <string name="car_bt_companion_permission">اسمح لـ FT بالوصول إلى الأجهزة القريبة في إعدادات Android ثم حاول مجددا.</string>
+    <string name="car_bt_companion_pair_first">شغل البلوتوث وأقرن السيارة عبر إعدادات Android ثم حاول مجددا.</string>
+    <string name="car_bt_companion_failed">تعذر على Android إكمال عملية ربط السيارة. حاول مجددا.</string>
     <string name="car_pin_label">رمز PIN لـ WiFi Direct (فارغ = بضغطة زر)</string>
     <string name="car_swap_keys">بدّل زرّي التالي والسابق في المقود</string>
     <string name="sound_bluetooth">استخدم بلوتوث السيارة للصوت بدلًا من ذلك</string>
@@ -626,4 +637,7 @@
     <string name="car_eco_about">يشغّل نوافذ SuperCast بدقة 75% مع الحفاظ على حجم الواجهة ويقلل التحديثات الخلفية.</string>
     <string name="car_launcher_screen_off">إطفاء شاشة الهاتف في مشغل FT</string>
     <string name="car_launcher_screen_off_about">يطفئ شاشة الهاتف أثناء عرض واجهة FT على شاشة السيارة طالما يعمل مساعد SuperCast. زر التشغيل يضيء الشاشة مجددًا.</string>
+    <string name="car_join_poll">الفاصل الزمني للتحقق من دعوة Wi-Fi Direct</string>
+    <string name="car_join_poll_about">يحدد مدى تكرار تحقق FT من حالة الدعوة والمجموعة أثناء الاتصال. يسري بدءا من المحاولة التالية.</string>
+    <string name="car_join_poll_input">الفاصل الزمني بالثواني</string>
 </resources>

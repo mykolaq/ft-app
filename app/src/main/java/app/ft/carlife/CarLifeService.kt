@@ -213,6 +213,10 @@ class CarLifeService : Service() {
         /** True while the service is running or has an in-flight `startForegroundService` launch. */
         val isBusy: Boolean get() = instance != null || launches.hasPending
 
+        internal fun refreshBluetoothReconnect() {
+            instance?.bluetoothReconnect?.refresh()
+        }
+
         fun startWifi(context: Context) = startAuto(context)
 
         /** Starts [CarLifeService] if the CarLife protocol and auto-connect are enabled. */
@@ -703,10 +707,15 @@ class CarLifeService : Service() {
             projectionAudio = ::projectionCarriesMusic,
             retainSuppressedA2dp = { prefs.soundOverBluetooth }
         ).also { it.start() }
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             combine(_state, AaHeadUnitService.state, AaHeadUnitService.busy) { car, aa, busy ->
-                (car.session !is CarLifeSession.State.Idle) to (busy || aa.connected || aa.listening)
-            }.distinctUntilChanged().collect { bluetoothReconnect?.refresh() }
+                val linked = car.session !is CarLifeSession.State.Idle
+                val hotspotCallsActive = mode == 0 &&
+                    (car.session is CarLifeSession.State.Negotiated || car.session is CarLifeSession.State.Projecting)
+                Triple(linked, busy || aa.connected || aa.listening, hotspotCallsActive)
+            }.distinctUntilChanged().collect { (_, _, hotspotCallsActive) ->
+                bluetoothReconnect?.setHotspotCallsActive(hotspotCallsActive)
+            }
         }
         watchUsb()
         progressJob = scope.launch {
@@ -1166,7 +1175,13 @@ class CarLifeService : Service() {
                     } else wireless.bluetoothDisconnected()
                     val f = finder
                     scope.launch(Dispatchers.Main) {
-                        if (mode == 1 && finder === f && bt.connectionGeneration == generation) {
+                        if (mode != 1 || finder !== f) return@launch
+                        // The close belonged to the active socket when queued. The
+                        // same car may reconnect before Main processes the event.
+                        if (name == null && wifiLink?.connected != true) {
+                            f?.onBluetoothClosed(address, generation)
+                        }
+                        if (bt.connectionGeneration == generation) {
                             _state.update { it.withBluetoothCar(name) }
                             if (name != null) {
                                 vehicleCandidates[address.uppercase(java.util.Locale.ROOT)] = VehicleCandidate(address, name, revision)
@@ -2018,7 +2033,7 @@ class CarLifeService : Service() {
             delay(1500)
             askAndroidAutoToConnect()
         }
-        bluetoothReconnect?.refresh()
+        scope.launch(Dispatchers.Main.immediate) { bluetoothReconnect?.refresh() }
         aaWatch?.cancel()
         aaWatch = scope.launch {
             var shown = _state.value.aaOverlay

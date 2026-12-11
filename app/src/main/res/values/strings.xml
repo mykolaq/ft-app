@@ -113,7 +113,18 @@
     <string name="car_p2p_label">WiFi Direct name (blank = any CarLife)</string>
     <string name="car_bt_label">Bluetooth name for auto-start (blank = any)</string>
     <string name="car_bt_reconnect">Reconnect car Bluetooth</string>
-    <string name="car_bt_reconnect_about">Try up to three times per lost profile if the last paired car is found nearby. The limit resets after one minute of stable connection. While CarLife carries the sound, only Bluetooth for calls is restored. The car must be discoverable; support depends on your phone.</string>
+    <string name="car_bt_reconnect_about">Try up to three times to restore a lost profile when the paired car is discoverable nearby. The limit resets after one minute of stable connection. Phone support varies.</string>
+    <string name="car_bt_companion_title">Bluetooth calls in hotspot mode</string>
+    <string name="car_bt_companion_about">Confirm the car in Android once. When CarLife starts through the hotspot, Android can connect the Bluetooth profiles enabled for this car, including phone calls.</string>
+    <string name="car_bt_companion_bind">Link car in Android</string>
+    <string name="car_bt_companion_choose">Choose the paired car</string>
+    <string name="car_bt_companion_bound">The car is linked. Android can connect it when CarLife starts through the hotspot.</string>
+    <string name="car_bt_companion_mismatch">The linked car differs from the car remembered in this profile. Remove the link, then link the remembered car.</string>
+    <string name="car_bt_companion_remove">Remove Android link</string>
+    <string name="car_bt_companion_enable_reconnect">Turn on Reconnect car Bluetooth to use automatic connection through the hotspot.</string>
+    <string name="car_bt_companion_permission">Allow Nearby devices for FT in Android settings, then try again.</string>
+    <string name="car_bt_companion_pair_first">Turn on Bluetooth and pair with this car in Android settings, then try again.</string>
+    <string name="car_bt_companion_failed">Android couldn’t complete the car link operation. Try again.</string>
     <string name="car_pin_label">WiFi Direct PIN (blank = push button)</string>
     <string name="car_p2p_auto_role">Automatically try another Wi-Fi Direct role (experimental)</string>
     <string name="car_p2p_phone_group">Create a Wi-Fi Direct group on the phone (experimental)</string>
@@ -627,4 +638,7 @@
     <string name="car_eco_about">Renders SuperCast panes at 75% scale with proportional DPI and lowers idle widget refresh rates.</string>
     <string name="car_launcher_screen_off">Turn off phone screen on FT launcher</string>
     <string name="car_launcher_screen_off_about">Darkens the phone screen while projecting FT’s car screen when the SuperCast helper is running. Press the phone’s power button to wake it.</string>
+    <string name="car_join_poll">WiFi Direct invitation check interval</string>
+    <string name="car_join_poll_about">How often FT checks the invitation and group status while connecting. Applies to the next attempt.</string>
+    <string name="car_join_poll_input">Interval, seconds</string>
 </resources>

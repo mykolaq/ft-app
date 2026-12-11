@@ -233,6 +233,9 @@ class Prefs private constructor(context: Context, val profileId: String, private
     var carBtName: String get() = str("carBtName", ""); set(v) = set("carBtName", v)
     var carBtAddress: String get() = str("carBtAddress", ""); set(v) = set("carBtAddress", v)
     var carBtReconnect: Boolean get() = bool("carBtReconnect", false); set(v) = set("carBtReconnect", v)
+    var carLifeHotspotBluetoothAddress: String
+        get() = str("carLifeHotspotBluetoothAddress", "")
+        set(value) = set("carLifeHotspotBluetoothAddress", value)
     val carLifeVehicleAddress: String get() = str("carLifeVehicleAddress", "")
     val carLifeVehicleName: String get() = str("carLifeVehicleName", "")
     val carLifeWifiAddress: String get() = str("carLifeWifiAddress", "")
@@ -258,7 +261,7 @@ class Prefs private constructor(context: Context, val profileId: String, private
     /** Clears confirmed CarLife pairing addresses and bumps [carLifeVehicleRevision] to fence in-flight probes. */
     fun forgetCarLifeVehicle() = synchronized(carLifeVehicleLock) {
         sp.edit().remove("carLifeVehicleAddress").remove("carLifeVehicleName").remove("carLifeWifiAddress")
-            .remove("carBtAddress").remove("carP2pName")
+            .remove("carBtAddress").remove("carP2pName").remove("carLifeHotspotBluetoothAddress")
             .putInt("carLifeVehicleRevision", carLifeVehicleRevision + 1).apply()
     }
     /** Consent to save exact vehicle coordinates in FT diagnostic logs; off by default. */
@@ -272,6 +275,10 @@ class Prefs private constructor(context: Context, val profileId: String, private
     var carP2pAutoRole: Boolean get() = bool("carP2pAutoRole", false); set(v) = set("carP2pAutoRole", v)
     var carP2pPhoneGroup: Boolean get() = bool("carP2pPhoneGroup", false); set(v) = set("carP2pPhoneGroup", v)
     var carWpsPin: String get() = str("carWpsPin", ""); set(v) = set("carWpsPin", v)
+    var carJoinPollSeconds: Int
+        get() = JoinWatch.pollSeconds(int("carJoinPollSeconds", JoinWatch.DEFAULT_POLL_SECONDS))
+        set(v) = set("carJoinPollSeconds", JoinWatch.pollSeconds(v))
+
     var carJoinTimeoutSeconds: Int
         get() = JoinWatch.timeoutSeconds(int("carJoinTimeoutSeconds", JoinWatch.DEFAULT_TIMEOUT_SECONDS))
         set(v) = set("carJoinTimeoutSeconds", JoinWatch.timeoutSeconds(v))
@@ -359,7 +366,8 @@ class Prefs private constructor(context: Context, val profileId: String, private
             "muteWhileProjecting", "soundOverBluetooth", "hideChatAudio", "iccoaMicGain", "directions", "carAudioBufferSeconds", "musicBufferHistory",
             "carName", "autoConnect", "carProtocol", "linkMode", "carP2pName", "carBtName", "carBtAddress",
             "carBtReconnect", "carLifeVehicleAddress", "carLifeVehicleName", "carLifeWifiAddress", "carLifeVehicleRevision",
-            "carWpsPin", "carJoinTimeoutSeconds", "carP2pAutoRole", "carP2pPhoneGroup", "swapTrackKeys", "wheelLongNext", "wheelLongPrev", "voiceAssistant",
+            "carLifeHotspotBluetoothAddress",
+            "carWpsPin", "carJoinPollSeconds", "carJoinTimeoutSeconds", "carP2pAutoRole", "carP2pPhoneGroup", "swapTrackKeys", "wheelLongNext", "wheelLongPrev", "voiceAssistant",
             "gearReverse", "gearPark", "gearReverseSound", "gearParkSound", "gearReverseLevel", "gearParkLevel",
             "pkgMaps", "pkgMusic", "pkgVideo", "pkgPhone", "openOnConnect", "openOnConnectSecond",
             "carBackground", "carAccent", "carLayout", "carGlass", "carEco", "carLauncherScreenOff", "carTiles", "carClock24", "carShowLink", "carSongInfo",
@@ -382,7 +390,8 @@ class Prefs private constructor(context: Context, val profileId: String, private
 
         // Hardware-bound addresses excluded from backup exports in [all].
         private val LOCAL_IDENTITY_KEYS = setOf(
-            "carBtAddress", "carLifeVehicleAddress", "carLifeVehicleName", "carLifeWifiAddress", "carLifeVehicleRevision"
+            "carBtAddress", "carLifeVehicleAddress", "carLifeVehicleName", "carLifeWifiAddress", "carLifeVehicleRevision",
+            "carLifeHotspotBluetoothAddress"
         )
     }
 }

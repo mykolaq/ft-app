@@ -411,14 +411,18 @@ private fun PageContent(page: SettingsPage) {
             val protocol = CarProtocolSetting()
             AaPreparationSetting()
             VoiceAssistantSetting(p)
-            BoolSetting(stringResource(R.string.car_bt_reconnect), p.carBtReconnect,
-                detail = stringResource(R.string.car_bt_reconnect_about)) { p.carBtReconnect = it }
+            var reconnectEnabled by remember(p) { mutableStateOf(p.carBtReconnect) }
+            BoolSetting(stringResource(R.string.car_bt_reconnect), reconnectEnabled,
+                detail = stringResource(R.string.car_bt_reconnect_about)) {
+                p.carBtReconnect = it
+                reconnectEnabled = it
+            }
             if (protocol == CarProtocol.ICCOA) {
                 Text(stringResource(R.string.iccoa_settings_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BluetoothCallsSetting()
                 IccoaMicrophoneGainSetting(p.iccoaMicGain) { p.iccoaMicGain = it }
             } else {
-                RememberedCarSetting()
+                RememberedCarSetting(reconnectEnabled)
                 TextSetting(stringResource(R.string.car_name_label), p.carName) { p.carName = it }
                 TextSetting(stringResource(R.string.car_p2p_label), p.carP2pName) { p.carP2pName = it }
                 TextSetting(stringResource(R.string.car_bt_label), p.carBtName) { p.carBtName = it }
@@ -431,6 +435,14 @@ private fun PageContent(page: SettingsPage) {
                     presets = JoinWatch.TIMEOUT_SECONDS,
                     range = JoinWatch.MIN_TIMEOUT_SECONDS..JoinWatch.MAX_TIMEOUT_SECONDS
                 ) { p.carJoinTimeoutSeconds = it }
+                SecondsSetting(
+                    title = stringResource(R.string.car_join_poll),
+                    about = stringResource(R.string.car_join_poll_about),
+                    inputLabel = stringResource(R.string.car_join_poll_input),
+                    initial = p.carJoinPollSeconds,
+                    presets = JoinWatch.POLL_SECONDS,
+                    range = JoinWatch.POLL_RANGE
+                ) { p.carJoinPollSeconds = it }
                 BoolSetting(stringResource(R.string.car_p2p_auto_role), p.carP2pAutoRole,
                     detail = stringResource(R.string.car_p2p_auto_role_about)) { p.carP2pAutoRole = it }
                 BoolSetting(stringResource(R.string.car_p2p_phone_group), p.carP2pPhoneGroup,
@@ -474,18 +486,21 @@ private fun PageContent(page: SettingsPage) {
  * a confirmation dialog to forget it and stop the active CarLife service.
  */
 @Composable
-private fun RememberedCarSetting() {
+private fun RememberedCarSetting(reconnectEnabled: Boolean) {
     val p = FTApp.instance.prefs
     val context = LocalContext.current
     var savedAddress by remember { mutableStateOf(p.carLifeVehicleAddress) }
     var savedName by remember { mutableStateOf(p.carLifeVehicleName) }
     var change by remember { mutableStateOf(false) }
+    var changeFailed by remember { mutableStateOf(false) }
+    var revision by remember { mutableIntStateOf(p.carLifeVehicleRevision) }
     DisposableEffect(p) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == "carLifeVehicleAddress" || key == "carLifeVehicleName") {
                 savedAddress = p.carLifeVehicleAddress
                 savedName = p.carLifeVehicleName
             }
+            if (key == "carLifeVehicleRevision") revision = p.carLifeVehicleRevision
         }
         p.registerListener(listener)
         onDispose { p.unregisterListener(listener) }
@@ -498,17 +513,22 @@ private fun RememberedCarSetting() {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(onClick = { change = true }) { Text(stringResource(R.string.car_change)) }
+        TextButton(onClick = { change = true; changeFailed = false }) { Text(stringResource(R.string.car_change)) }
+    }
+    key(p.profileId, revision, savedAddress) {
+        CarBluetoothCompanionSetting(p, savedAddress, reconnectEnabled)
     }
     if (change) AlertDialog(
         onDismissRequest = { change = false },
         title = { Text(stringResource(R.string.car_change)) },
-        text = { Text(stringResource(R.string.car_change_about)) },
+        text = { Text(stringResource(if (changeFailed) R.string.car_bt_companion_failed else R.string.car_change_about)) },
         confirmButton = {
             TextButton(onClick = {
-                CarLifeService.switchOff(context)
-                p.forgetCarLifeVehicle()
-                change = false
+                if (FTApp.instance.cars.unlinkHotspotBluetooth(p.profileId)) {
+                    CarLifeService.switchOff(context)
+                    p.forgetCarLifeVehicle()
+                    change = false
+                } else changeFailed = true
             }) { Text(stringResource(R.string.car_change)) }
         },
         dismissButton = { TextButton(onClick = { change = false }) { Text(stringResource(R.string.action_cancel)) } }

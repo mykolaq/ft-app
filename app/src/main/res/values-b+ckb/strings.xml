@@ -96,7 +96,18 @@
     <string name="car_p2p_label">ناوی WiFi Direct (بەتاڵ = هەر CarLifeێک)</string>
     <string name="car_bt_label">ناوی بلوتوس بۆ دەستپێکردنی خۆکار (بەتاڵ = هەر ئامێرێک)</string>
     <string name="car_bt_reconnect">پەیوەستکردنەوەی بلوتوسی ئۆتۆمبێل</string>
-    <string name="car_bt_reconnect_about">کاتێک FT چالاکە، دوای پچڕانی پەیوەندی تا سێ جار هەوڵی پەیوەستکردنەوە بدە، تەنها ئەگەر دوا ئۆتۆمبێلی هاوتاکراو لە نزیکدا بدۆزرێتەوە. پێویستە ئۆتۆمبێلەکە لە گەڕانی بلوتوسدا دەرکەوێت. بەردەستبوونی تایبەتمەندییەکە بە مۆبایلەکەتەوە بەستراوە.</string>
+    <string name="car_bt_reconnect_about">کاتێک ئۆتۆمبێلی هاوتاکراو لە نزیکدا دەدۆزرێتەوە، FT تا سێ جار هەوڵی پەیوەستکردنەوەی پرۆفایلی پچڕاو دەدات. دوای یەک خولەک پەیوەندیی جێگیر، ژمارەی هەوڵەکان لە نوێوە دەست پێ دەکات. پشتگیرییەکە بە مۆبایلەکەتەوە بەستراوە.</string>
+    <string name="car_bt_companion_title">پەیوەندیی تەلەفۆنی بە بلوتوس لە دۆخی هۆتسپۆت</string>
+    <string name="car_bt_companion_about">لە Android یەک جار بەستنەوەی ئۆتۆمبێلەکە پشتڕاست بکەرەوە. کاتێک CarLife بە هۆتسپۆت دەست پێ دەکات، Android دەتوانێت پرۆفایلە چالاکەکانی بلوتوسی ئەو ئۆتۆمبێلە، لەوانە پەیوەندیی تەلەفۆنی، پەیوەست بکات.</string>
+    <string name="car_bt_companion_bind">بەستنەوەی ئۆتۆمبێل لە Android</string>
+    <string name="car_bt_companion_choose">ئۆتۆمبێلی هاوتاکراو هەڵبژێرە</string>
+    <string name="car_bt_companion_bound">ئۆتۆمبێلەکە بەسترایەوە. کاتێک CarLife بە هۆتسپۆت دەست پێ دەکات، Android دەتوانێت پەیوەستی بکات.</string>
+    <string name="car_bt_companion_mismatch">ئۆتۆمبێلی بەستراوە جیاوازە لە ئۆتۆمبێلی پاشەکەوتکراو لەم پرۆفایلەدا. بەستەرەکە بسڕەوە و ئۆتۆمبێلی پاشەکەوتکراو ببەستەرەوە.</string>
+    <string name="car_bt_companion_remove">سڕینەوەی بەستەر لە Android</string>
+    <string name="car_bt_companion_enable_reconnect">بۆ پەیوەندیی خۆکار بە هۆتسپۆت، پەیوەستکردنەوەی بلوتوسی ئۆتۆمبێل چالاک بکە.</string>
+    <string name="car_bt_companion_permission">لە ڕێکخستنەکانی Android ڕێگە بە FT بدە دەستی بە ئامێرە نزیکەکان بگات، پاشان دووبارە هەوڵ بدەوە.</string>
+    <string name="car_bt_companion_pair_first">بلوتوس چالاک بکە و ئۆتۆمبێلەکە لە ڕێکخستنەکانی Android هاوتا بکە، پاشان دووبارە هەوڵ بدەوە.</string>
+    <string name="car_bt_companion_failed">Android نەیتوانی کاری بەستنەوەی ئۆتۆمبێلەکە تەواو بکات. دووبارە هەوڵ بدەوە.</string>
     <string name="car_pin_label">PINی WiFi Direct (بەتاڵ = بە دوگمە)</string>
     <string name="car_swap_keys">شوێنی دوگمەکانی دواتر و پێشووی سەر سوکان بگۆڕەوە</string>
     <string name="sound_bluetooth">لە جیاتی ئەوە بلوتوسی ئۆتۆمبێل بۆ دەنگ بەکاربهێنە</string>
@@ -626,4 +637,7 @@
     <string name="car_eco_about">پەنجەرەکانی SuperCast بە ڕێژەی 75% پیشان دەدات لەگەڵ پاراستنی قەبارەی ڕووکار و کەمکردنەوەی نوێکردنەوەی پاشبنەما.</string>
     <string name="car_launcher_screen_off">کوژاندنەوەی شاشەی مۆبایل لەسەر ڕووکاری FT</string>
     <string name="car_launcher_screen_off_about">شاشەی مۆبایل تاریک دەکات لە کاتی پیشاندانی ڕووکاری FT لەسەر شاشەی ئۆتۆمبێل کاتێک یاریدەدەری SuperCast کار دەکات. دوگمەی پاوەر شاشەکە دادەگیرسێنێتەوە.</string>
+    <string name="car_join_poll">ماوەی نێوان پشکنینەکانی بانگهێشتی Wi-Fi Direct</string>
+    <string name="car_join_poll_about">دیاری دەکات FT لە کاتی پەیوەستبووندا هەر چەندە بارودۆخی بانگهێشت و گرووپەکە بپشکنێت. لە هەوڵی داهاتووەوە جێبەجێ دەکرێت.</string>
+    <string name="car_join_poll_input">ماوە بە چرکە</string>
 </resources>
