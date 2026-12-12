@@ -1,0 +1,86 @@
+name: RuStore FT 4.1.27
+on:
+  push:
+    branches: [codex/rustore-224]
+    paths: [.github/workflows/rustore-224.yml]
+concurrency: rustore-ft
+permissions:
+  contents: write # GitHub requires push access to read draft assets
+jobs:
+  publish:
+    if: github.repository == 'mykolaq/ft-app' && github.actor == 'mykolaq'
+    runs-on: ubuntu-latest
+    environment: rustore
+    timeout-minutes: 8
+    steps:
+      - name: Verify draft and signed build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api repos/mykolaq/ft-app/releases/479288972 --jq .draft)" = true
+          gh api -H 'Accept: application/octet-stream' repos/mykolaq/ft-app/releases/assets/869253282 > FT.apk
+          echo '7f6b8856da8040c98cf0cbaa1c1c18fda6c6ffc536d6b397b6cf25aa95414f34  FT.apk' | sha256sum -c -
+      - name: Submit verified FT update
+        env:
+          RUSTORE_KEY_ID: ${{ secrets.RUSTORE_KEY_ID }}
+          RUSTORE_PRIVATE_KEY: ${{ secrets.RUSTORE_PRIVATE_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { sign } from 'node:crypto'
+          import { readFileSync } from 'node:fs'
+          import assert from 'node:assert/strict'
+          const whatsNew = 'Добавили новые стили экрана автомобиля и режим экономии SuperCast Eco. В ICCOA теперь можно откалибровать касания и поделиться калибровкой. В CarLife улучшили подключение и добавили выбор точки доступа. На главном экране появились подсказки по настройке FT.'
+          const base = '/v1/application/app.ft.rustore/version'
+          const headers = {}
+          async function api(path, data) {
+            const multipart = data instanceof FormData
+            const res = await fetch('https://public-api-m.rustore.ru/public' + path, {
+              method: data === undefined ? 'GET' : 'POST',
+              redirect: 'error',
+              headers: multipart ? headers : {...headers, 'Content-Type': 'application/json'},
+              body: multipart ? data : JSON.stringify(data),
+              signal: AbortSignal.timeout(150000)
+            })
+            const result = await res.json().catch(() => null)
+            console.log(path, res.status, result?.code === 'OK' ? 'OK' : 'failed')
+            if (!res.ok || result?.code !== 'OK') {
+              if (path !== '/auth/') console.log('RuStore:', String(result?.message).slice(0,350))
+              throw Error('RuStore request failed')
+            }
+            return result.body ?? result.content
+          }
+          const keyId = process.env.RUSTORE_KEY_ID.trim()
+          const key = process.env.RUSTORE_PRIVATE_KEY.trim()
+          const timestamp = new Date().toISOString().replace('Z','+00:00')
+          const signature = sign('RSA-SHA512', Buffer.from(keyId + timestamp),
+            key.startsWith('-----') ? key : {key: Buffer.from(key,'base64'), format:'der', type:'pkcs8'}).toString('base64')
+          headers['Public-Token'] = (await api('/auth/', {keyId, timestamp, signature})).jwe
+          assert(headers['Public-Token'])
+          const versions = async query => (await api(base + '?' + query)).content
+          const history = await versions('page=0&size=100')
+          assert(history.some(v => v.versionStatus === 'ACTIVE'), 'Active version required')
+          const existing = history.find(v => Number(v.versionCode) === 224)
+          if (existing) {
+            console.log('Existing version', existing.versionId, existing.versionStatus)
+            assert(['ACTIVE','MODERATION','TAKEN_FOR_MODERATION','AUTO_CHECK'].includes(existing.versionStatus))
+            process.exit(0)
+          }
+          assert(!history.some(v => Number(v.versionCode) > 224), 'Newer version exists')
+          const pending = await versions('versionStatuses=DRAFT,PARTIAL_ACTIVE,READY_FOR_PUBLICATION,TAKEN_FOR_MODERATION,MODERATION,AUTO_CHECK')
+          assert.equal(pending.length, 0, 'Unfinished release exists')
+          const created = await api(base, {whatsNew, publishType:'INSTANTLY', partialValue:100})
+          const id = Number(created.versionId ?? created)
+          assert(Number.isSafeInteger(id) && id > 0)
+          console.log('Draft', id)
+          const version = base + '/' + id
+          const file = new FormData()
+          file.append('file', new Blob([readFileSync('FT.apk')], {type:'application/vnd.android.package-archive'}), 'FT.apk')
+          await api(version + '/apk?servicesType=Unknown&isMainApk=true', file)
+          const details = await api(version.replace('/v1/', '/v2/'))
+          assert(details.whatsNew === whatsNew && details.publishType === 'INSTANTLY')
+          assert(details.versionStatus === 'DRAFT')
+          await api(version + '/commit', {})
+          const [current] = await versions('ids=' + id)
+          console.log('Submitted FT', current.versionName, current.versionCode, current.versionStatus, current.publishType)
+          JS
