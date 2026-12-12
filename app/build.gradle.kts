@@ -50,14 +50,18 @@ val rustoreSigning = loadSigningSpec(
 
 android {
     namespace = "app.ft"
-    compileSdk = 36
+    compileSdk {
+        version = release(36) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "app.ft"
         minSdk = 29
         targetSdk = 36
-        versionCode = 220
-        versionName = "4.1.23"
+        versionCode = 223
+        versionName = "4.1.26"
     }
 
     signingConfigs {

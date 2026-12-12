@@ -97,6 +97,7 @@ import app.ft.core.VoiceAssistant
 import app.ft.core.CarProtocol
 import app.ft.ui.components.rememberCarProtocol
 import app.ft.ui.components.CarProtocolSetting
+import app.ft.ui.components.example
 import app.ft.ui.components.BluetoothCallsSetting
 import app.ft.projection.VideoPlans
 import app.ft.projection.VideoPlan
@@ -214,7 +215,7 @@ fun SettingsScreen(pad: PaddingValues, page: SettingsPage?, vehicleScope: Boolea
                         TemplateSectionTitle(R.string.cars_connection)
                         PickSetting(
                             stringResource(R.string.cars_protocol),
-                            CarProtocol.entries.map { Option(stringResource(it.title)) },
+                            CarProtocol.entries.map { Option(stringResource(it.title), it.example()) },
                             CarProtocol.entries.indexOf(defaultProtocol)
                         ) { index ->
                             defaultProtocol = CarProtocol.entries[index]

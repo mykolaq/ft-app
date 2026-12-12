@@ -231,6 +231,9 @@ class Prefs private constructor(context: Context, val profileId: String, private
     var carProtocol: CarProtocol get() = CarProtocol.fromId(str("carProtocol", "carlife")); set(v) = set("carProtocol", v.id)
     var carP2pName: String get() = str("carP2pName", ""); set(v) = set("carP2pName", v)
     var carBtName: String get() = str("carBtName", ""); set(v) = set("carBtName", v)
+    var carLifeLocalHotspot: Boolean
+        get() = bool("carLifeLocalHotspot", false)
+        set(value) = set("carLifeLocalHotspot", value)
     var carBtAddress: String get() = str("carBtAddress", ""); set(v) = set("carBtAddress", v)
     var carBtReconnect: Boolean get() = bool("carBtReconnect", false); set(v) = set("carBtReconnect", v)
     var carLifeHotspotBluetoothAddress: String
@@ -366,7 +369,7 @@ class Prefs private constructor(context: Context, val profileId: String, private
             "muteWhileProjecting", "soundOverBluetooth", "hideChatAudio", "iccoaMicGain", "directions", "carAudioBufferSeconds", "musicBufferHistory",
             "carName", "autoConnect", "carProtocol", "linkMode", "carP2pName", "carBtName", "carBtAddress",
             "carBtReconnect", "carLifeVehicleAddress", "carLifeVehicleName", "carLifeWifiAddress", "carLifeVehicleRevision",
-            "carLifeHotspotBluetoothAddress",
+            "carLifeHotspotBluetoothAddress", "carLifeLocalHotspot",
             "carWpsPin", "carJoinPollSeconds", "carJoinTimeoutSeconds", "carP2pAutoRole", "carP2pPhoneGroup", "swapTrackKeys", "wheelLongNext", "wheelLongPrev", "voiceAssistant",
             "gearReverse", "gearPark", "gearReverseSound", "gearParkSound", "gearReverseLevel", "gearParkLevel",
             "pkgMaps", "pkgMusic", "pkgVideo", "pkgPhone", "openOnConnect", "openOnConnectSecond",

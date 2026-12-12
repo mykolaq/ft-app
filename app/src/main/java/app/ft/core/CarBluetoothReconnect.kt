@@ -41,7 +41,8 @@ internal class CarBluetoothReconnect(
     private val projectionAudio: () -> Boolean = { false },
     // Keep a deferred A2DP loss only if Bluetooth music will be wanted after projection.
     private val retainSuppressedA2dp: () -> Boolean = { true },
-    private val companion: CarBluetoothCompanion? = CarBluetoothCompanion.create(context),
+    private val companion: CarBluetoothCompanion? =
+        if (Build.VERSION.SDK_INT >= 37) CarBluetoothCompanion.create(context) else null,
     private val requestConnection: (BluetoothProfile, BluetoothDevice) -> Boolean = { proxy, device ->
         // Used for individual profiles. Some phones refuse profile-specific requests.
         proxy.javaClass.getMethod("connect", BluetoothDevice::class.java).invoke(proxy, device) == true

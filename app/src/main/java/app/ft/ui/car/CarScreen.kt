@@ -99,6 +99,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -187,6 +188,7 @@ fun CarScreen() {
                         } else {
                             CarRoot(style, state, aa, showAa)
                         }
+                        if (!state.aaOverlay && !state.mirroring) TouchCalibrationOverlay()
                     }
                 }
             }
@@ -214,7 +216,6 @@ private fun AaOnlyCarScreen(state: ScreenState, aa: AaState) {
             }
         }
     }
-    if (!state.aaOverlay && !state.mirroring) TouchCalibrationOverlay()
 }
 
 /**
@@ -483,7 +484,6 @@ private fun CarRoot(style: CarStyle, state: ScreenState, aa: AaState, showAa: Bo
                     if (state.notice != 0) Text(stringResource(state.notice), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
                 }
             }
-            if (!state.aaOverlay && !state.mirroring) TouchCalibrationOverlay()
             val showPill = (state.aaOverlay || state.mirroring || (view != CarView.LAUNCHER && style.layout != CarLayout.RAIL)) &&
                 !castFullNow && (!state.aaOverlay || style.aaShowReturnButton)
             if (showPill) {
@@ -517,23 +517,34 @@ private fun TouchCalibrationOverlay() {
         val targetX = if (step == 1 || step == 3) .15f else .85f
         val targetY = if (step <= 2) .15f else .85f
         Canvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width * targetX, size.height * targetY)
             drawCircle(
                 color = Color(0xFF53E5BB),
                 radius = 22.dp.toPx(),
-                center = Offset(size.width * targetX, size.height * targetY)
+                center = center
+            )
+            drawCircle(color = Color(0xFF0B1220), radius = 4.dp.toPx(), center = center)
+        }
+        Column(
+            Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (calibration.retry && step == 1) {
+                Text(stringResource(R.string.touch_cal_retry), color = Color.White, textAlign = TextAlign.Center)
+            }
+            Text(
+                stringResource(R.string.touch_cal_car_step, step),
+                color = Color.White,
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                stringResource(R.string.touch_cal_car_cancel),
+                color = Color.White.copy(alpha = 0.75f),
+                textAlign = TextAlign.Center
             )
         }
-        Text(
-            stringResource(R.string.touch_cal_car_step, step),
-            color = Color.White,
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 36.dp)
-        )
-        Text(
-            stringResource(R.string.touch_cal_car_cancel),
-            color = Color.White,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp)
-        )
     }
 }
 

@@ -8,6 +8,7 @@ import android.companion.AssociationInfo
 import android.companion.CompanionDeviceManager
 import android.content.IntentSender
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.ft.FTApp
 import app.ft.R
+import app.ft.carlife.CarLifeHotspot
 import app.ft.carlife.CarLifeService
 import app.ft.core.CarBluetoothCompanion
 import app.ft.core.DiagLog
@@ -42,6 +44,8 @@ import app.ft.core.Prefs
 @SuppressLint("MissingPermission")
 @Composable
 internal fun CarBluetoothCompanionSetting(prefs: Prefs, confirmedAddress: String, reconnectEnabled: Boolean) {
+    val localHotspot = prefs.carLifeLocalHotspot && CarLifeHotspot.supported()
+    if (Build.VERSION.SDK_INT < 37 && !localHotspot) return
     val context = LocalContext.current
     val companion = remember(context) { CarBluetoothCompanion.create(context) } ?: return
     var association by remember { mutableStateOf<AssociationInfo?>(null) }
@@ -144,6 +148,8 @@ internal fun CarBluetoothCompanionSetting(prefs: Prefs, confirmedAddress: String
         Text(
             stringResource(message ?: when {
                 wrongCar -> R.string.car_bt_companion_mismatch
+                localHotspot && association == null -> R.string.hotspot_local_link_help
+                localHotspot && !reconnectEnabled -> R.string.hotspot_local_help
                 !reconnectEnabled -> R.string.car_bt_companion_enable_reconnect
                 association != null -> R.string.car_bt_companion_bound
                 else -> R.string.car_bt_companion_about
@@ -156,7 +162,7 @@ internal fun CarBluetoothCompanionSetting(prefs: Prefs, confirmedAddress: String
             TextButton(onClick = {
                 if (permissions.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) chooseCar()
                 else permissionRequest.launch(permissions)
-            }, enabled = reconnectEnabled && !awaitingDialog && pendingAddress == null) {
+            }, enabled = (reconnectEnabled || localHotspot) && !awaitingDialog && pendingAddress == null) {
                 Text(stringResource(R.string.car_bt_companion_bind))
             }
         } else {

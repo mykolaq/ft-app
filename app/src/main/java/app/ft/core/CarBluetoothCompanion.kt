@@ -36,13 +36,13 @@ internal class CarBluetoothCompanion private constructor(
 
     @SuppressLint("SoonBlockedPrivateApi")
     fun connect(device: BluetoothDevice): Int {
-        // BluetoothDevice.connect() is public on API 37. The project still compiles against API 36.
+        // BluetoothDevice.connect() is public on API 37.
         return BluetoothDevice::class.java.getMethod("connect").invoke(device) as Int
     }
 
     companion object {
         fun create(context: Context): CarBluetoothCompanion? {
-            if (Build.VERSION.SDK_INT < 37 ||
+            if (Build.VERSION.SDK_INT < 33 ||
                 !context.packageManager.hasSystemFeature(PackageManager.FEATURE_COMPANION_DEVICE_SETUP)
             ) return null
             val manager = context.getSystemService(CompanionDeviceManager::class.java) ?: return null
