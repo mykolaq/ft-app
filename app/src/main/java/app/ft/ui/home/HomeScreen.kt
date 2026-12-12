@@ -26,6 +26,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -80,7 +81,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.ft.FTApp
@@ -286,11 +286,11 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
                     Check(stringResource(R.string.check_starter), starterOn, openStarterSettings)
                 }
                 Check(stringResource(R.string.check_touch), touchOn, openTouchSettings)
+                Check(stringResource(R.string.check_overlay), overlayOn, onOpenOverlay)
+                Check(stringResource(R.string.check_background), backgroundOn) { Fixes.open(context, Fixes.background(context)) }
                 if (android.os.Build.VERSION.SDK_INT >= 33 && (!touchOn || (needsStarter && !starterOn))) {
                     RestrictedSettingsHelp()
                 }
-                Check(stringResource(R.string.check_overlay), overlayOn, onOpenOverlay)
-                Check(stringResource(R.string.check_background), backgroundOn) { Fixes.open(context, Fixes.background(context)) }
             }
         }
 
@@ -667,11 +667,15 @@ private fun StatusCard(status: Status, checked: Boolean, onToggle: (Boolean) -> 
 private fun Notice(text: String, action: String? = null, onAction: () -> Unit = {}) {
     val scheme = MaterialTheme.colorScheme
     Surface(color = scheme.errorContainer, contentColor = scheme.onErrorContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        Row(Modifier.padding(start = 14.dp, end = if (action == null) 14.dp else 6.dp, top = if (action == null) 12.dp else 6.dp, bottom = if (action == null) 12.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            if (action != null) TextButton(onClick = onAction) { Text(action, color = scheme.onErrorContainer) }
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = if (action == null) 12.dp else 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+            if (action != null) TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) {
+                Text(action, color = scheme.onErrorContainer, textAlign = TextAlign.Center)
+            }
         }
     }
 }
@@ -679,12 +683,27 @@ private fun Notice(text: String, action: String? = null, onAction: () -> Unit = 
 @Composable
 private fun Check(title: String, granted: Boolean, onGrant: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-        StepMark(0, if (granted) StepState.DONE else StepState.LATER, working = false)
-        Spacer(Modifier.width(14.dp))
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 8.dp))
-        if (!granted) FilledTonalButton(onClick = onGrant) { Text(stringResource(R.string.action_allow)) }
-        else Text(stringResource(R.string.state_done), style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = maxWidth < 288.dp * LocalDensity.current.fontScale
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = if (stacked) 40.dp else 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                StepMark(0, if (granted) StepState.DONE else StepState.LATER, working = false)
+                Spacer(Modifier.width(12.dp))
+                Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                if (!stacked) {
+                    if (granted) Text(stringResource(R.string.state_done), style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+                    else GrantButton(onGrant)
+                }
+            }
+            if (stacked && !granted) GrantButton(onGrant, Modifier.align(Alignment.End))
+        }
+    }
+}
+
+@Composable
+private fun GrantButton(onGrant: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onGrant, modifier = modifier, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.action_allow), textAlign = TextAlign.Center)
     }
 }
 
@@ -747,8 +766,8 @@ private fun ClassicStatusCard(status: Status, checked: Boolean, onToggle: (Boole
             Box(Modifier.size(12.dp).clip(CircleShape).background(dot))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(status.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(status.detail, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(status.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(status.detail, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.width(12.dp))
             Switch(checked = checked, onCheckedChange = onToggle)

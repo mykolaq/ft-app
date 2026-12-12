@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.ft.R
 
@@ -19,7 +20,10 @@ internal fun RestrictedSettingsHelp() {
     val context = LocalContext.current
     var open by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.ft_access_help)
-    TextButton(onClick = { open = true }) { Text(title) }
+    HorizontalDivider(Modifier.padding(top = 8.dp))
+    TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+        Text(title, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+    }
     if (!open) return
     AlertDialog(
         onDismissRequest = { open = false },

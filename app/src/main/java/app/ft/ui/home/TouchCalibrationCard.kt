@@ -6,6 +6,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -194,7 +196,12 @@ internal fun TouchCalibrationCard(car: CarProfile, projecting: Boolean, projecti
         AlertDialog(
             onDismissRequest = { pending = null },
             title = { Text(stringResource(R.string.touch_cal_import)) },
-            text = { Text(stringResource(R.string.touch_cal_import_confirm, carName, resolutions)) },
+            text = {
+                Text(
+                    stringResource(R.string.touch_cal_import_confirm, carName, resolutions),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     pending = null
