@@ -105,6 +105,8 @@ import app.ft.core.CarConnection
 import app.ft.core.CarProtocol
 import app.ft.iccoa.IccoaService
 import app.ft.projection.CarControls
+import app.ft.projection.TouchProbe
+import app.ft.projection.CarTouchCalibration
 import app.ft.media.CarPlayer
 import app.ft.core.CarAssistantPanel
 import app.ft.ui.car.CarStyles
@@ -264,6 +266,18 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             }
         }
 
+        if (projecting && !screenState.aaOverlay && !screenState.mirroring && !screenState.waitingForShare) {
+            item(key = "touch-probe") {
+                val probe by TouchProbe.state.collectAsState()
+                val calibration by CarTouchCalibration.state.collectAsState()
+                TextButton(
+                    enabled = calibration.step == 0,
+                    onClick = { if (probe == null) TouchProbe.start() else TouchProbe.stop() }
+                ) {
+                    Text(stringResource(if (probe == null) R.string.touch_probe_start else R.string.touch_probe_stop))
+                }
+            }
+        }
         if (iccoa && activeCar != null) item(key = "touch-calibration") {
             TouchCalibrationCard(activeCar, projecting, screenState.aaOverlay || screenState.mirroring)
         }

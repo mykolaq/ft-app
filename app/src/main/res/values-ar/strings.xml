@@ -557,10 +557,17 @@
     <string name="aa_prepare_failed">تعذّر تأكيد تشغيل خادم Android Auto. متابعة الاتصال بالسيارة؛ تحقق من وضع المطور في Android Auto أو شغّل الخادم يدويًا.</string>
     <string name="aa_starter_service_label">FT — خادم Android Auto</string>
     <string name="aa_starter_service_desc">أثناء طلب قصير لتشغيل الخادم، يقرأ إعدادات Android Auto ويختار «تشغيل خادم وحدة الرأس». يعود إلى FT عند الانتهاء. لا يمكنه حقن الإيماءات. يُفعَّل بشكل منفصل عن لمس FT للسيارة.</string>
-    <string name="voice_assistant_title">مساعد زر الصوت</string>
+    <string name="voice_assistant_title">زر الصوت على المقود</string>
     <string name="voice_assistant_default">الافتراضي (Android Auto / النظام)</string>
     <string name="voice_assistant_alice">أليس (Yandex)</string>
-    <string name="voice_assistant_about">يُطبّق على زر الصوت في المقود وإجراء الصوت. يستخدم الخيار الافتراضي مساعد Android Auto (Google)، أو مساعد الهاتف خارج AA. تظهر أليس في لوحة على شاشة السيارة عبر SuperCast. أعدّ SuperCast وYandex مع أليس أولاً. يستخدم هذا الإصدار ميكروفون الهاتف.</string>
+    <string name="voice_alice_panel">أليس على شاشة السيارة (SuperCast)</string>
+    <string name="voice_alice_phone">أليس على الهاتف</string>
+    <string name="voice_google">Google (Android Auto / الهاتف)</string>
+    <string name="voice_google_test">اختبار Google على الهاتف</string>
+    <string name="voice_google_unavailable">تعذر تشغيل Google. تحقق من تثبيت تطبيق Google.</string>
+    <string name="voice_wheel_received">استلم FT ضغطة زر الصوت</string>
+    <string name="voice_aa_only">في وضع Android Auto فقط يستخدم الزر مساعد Android Auto. أوقف هذا الوضع لاختيار مساعد آخر.</string>
+    <string name="voice_assistant_about">الخيار الافتراضي يستخدم مساعد Android Auto أو مساعد النظام في FT. يمكنك اختيار Google أو أليس. تحتاج أليس على شاشة السيارة إلى SuperCast. يستخدم المساعد على الهاتف ميكروفون الهاتف. تحقق هنا من وصول ضغطة الزر.</string>
     <string name="voice_alice_adb_about">تستخدم لوحة أليس %1$s (SuperCast)، وتحتاج إلى وصول ADB عبر تصحيح أخطاء Android أو root. لا يحتاج المساعد الافتراضي إلى هذا الإعداد.\n\nبدون root: ثبّت ADB على الكمبيوتر، وفعّل تصحيح أخطاء USB على الهاتف، ثم وصّله بكابل واسمح بتصحيح الأخطاء لهذا الكمبيوتر. انسخ الأمر أدناه ونفّذه في موجه أوامر Windows ‏(cmd). كرّره بعد إعادة تشغيل الهاتف. مع root يشغّل FT خدمة SuperCast تلقائياً.</string>
     <string name="voice_alice_test">اختبار أليس على الهاتف</string>
     <string name="voice_alice_unavailable">تعذر تشغيل أليس. ثبت Yandex مع أليس وأعد إعداده، وتحقق من أن الهاتف يسمح بفتح التطبيق.</string>
@@ -666,4 +673,11 @@
     <string name="car_join_poll">الفاصل الزمني للتحقق من دعوة Wi-Fi Direct</string>
     <string name="car_join_poll_about">يحدد مدى تكرار تحقق FT من حالة الدعوة والمجموعة أثناء الاتصال. يسري بدءا من المحاولة التالية.</string>
     <string name="car_join_poll_input">الفاصل الزمني بالثواني</string>
+    <string name="touch_probe_start">اختبار اللمس المتعدد على شاشة السيارة</string>
+    <string name="touch_probe_stop">إنهاء اختبار اللمس المتعدد</string>
+    <string name="touch_probe_hint">باعد بين إصبعين ثم قربهما. ينتهي الاختبار بعد 30 ثانية.</string>
+    <string name="touch_probe_count">عدد اللمسات %1$d · المسافة %2$s بكسل</string>
+    <string name="touch_probe_span">تم رصد نقطتين · أكبر تغير في المسافة %1$d بكسل</string>
+    <string name="touch_probe_missing">تم رصد لمسة ثانية بلا إحداثيات</string>
+    <string name="touch_probe_wait">بانتظار نقطتين</string>
 </resources>

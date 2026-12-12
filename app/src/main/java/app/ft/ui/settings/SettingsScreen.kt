@@ -930,10 +930,32 @@ private const val DEFAULT_FLOOR = 22
 private fun VoiceAssistantSetting(prefs: Prefs) {
     var chosen by remember(prefs) { mutableStateOf(prefs.voiceAssistant) }
     val context = LocalContext.current
+    val press by CarVoiceAssistant.lastWheelPress.collectAsStateWithLifecycle()
+    var detected by remember { mutableStateOf(false) }
+    LaunchedEffect(press) {
+        val remaining = press?.let { 30_000L - (android.os.SystemClock.elapsedRealtime() - it) } ?: 0L
+        detected = remaining > 0
+        if (detected) {
+            kotlinx.coroutines.delay(remaining)
+            detected = false
+        }
+    }
+    if (detected) Text(stringResource(R.string.voice_wheel_received), color = MaterialTheme.colorScheme.primary)
+    if (prefs.aaOnly) {
+        Text(stringResource(R.string.voice_aa_only), style = MaterialTheme.typography.bodyMedium)
+        return
+    }
     val preview = remember(context, prefs) { CarVoiceAssistant(context, { prefs }, { false }) {} }
     PickSetting(
         stringResource(R.string.voice_assistant_title),
-        listOf(Option(stringResource(R.string.voice_assistant_default)), Option(stringResource(R.string.voice_assistant_alice))),
+        VoiceAssistant.entries.map { assistant ->
+            Option(stringResource(when (assistant) {
+                VoiceAssistant.DEFAULT -> R.string.voice_assistant_default
+                VoiceAssistant.ALICE -> R.string.voice_alice_panel
+                VoiceAssistant.ALICE_PHONE -> R.string.voice_alice_phone
+                VoiceAssistant.GOOGLE -> R.string.voice_google
+            }))
+        },
         VoiceAssistant.entries.indexOf(chosen),
         about = stringResource(R.string.voice_assistant_about)
     ) { index ->
@@ -947,7 +969,11 @@ private fun VoiceAssistantSetting(prefs: Prefs) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         SuperCastComputerCommand()
-        TextButton(onClick = { preview.press() }) { Text(stringResource(R.string.voice_alice_test)) }
+    }
+    if (chosen != VoiceAssistant.DEFAULT) {
+        TextButton(onClick = { preview.press() }) {
+            Text(stringResource(if (chosen == VoiceAssistant.GOOGLE) R.string.voice_google_test else R.string.voice_alice_test))
+        }
     }
 }
 

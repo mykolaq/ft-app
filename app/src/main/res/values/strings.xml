@@ -574,10 +574,17 @@
     <string name="aa_prepare_no_helper">Android Auto helper is not enabled. Continuing connection to the car; enable the helper in connection settings.</string>
     <string name="aa_prepare_not_installed">Android Auto is not installed or is only a placeholder. Continuing connection to the car.</string>
     <string name="aa_prepare_failed">Could not confirm Android Auto server startup. Continuing connection to the car; check Android Auto developer mode or start the server manually.</string>
-    <string name="voice_assistant_title">Voice button assistant</string>
+    <string name="voice_assistant_title">Steering wheel voice button</string>
     <string name="voice_assistant_default">Default (Android Auto / system)</string>
     <string name="voice_assistant_alice">Alice (Yandex)</string>
-    <string name="voice_assistant_about">Applies to the steering wheel voice button and the Voice action. Default uses the Android Auto assistant (Google) or the phone assistant outside AA. Alice appears in a panel on the car screen through SuperCast; set up SuperCast and Yandex with Alice first. This version uses the phone microphone.</string>
+    <string name="voice_alice_panel">Alice on car screen (SuperCast)</string>
+    <string name="voice_alice_phone">Alice on phone</string>
+    <string name="voice_google">Google (Android Auto / phone)</string>
+    <string name="voice_google_test">Test Google on phone</string>
+    <string name="voice_google_unavailable">Could not start Google. Check that the Google app is installed.</string>
+    <string name="voice_wheel_received">FT received the voice button press</string>
+    <string name="voice_aa_only">In Android Auto only mode, the steering wheel button uses the Android Auto assistant. Turn off this mode to choose another assistant.</string>
+    <string name="voice_assistant_about">The default uses the Android Auto assistant in Android Auto and the system assistant in FT. You can choose Google or Alice. Alice on the car screen requires SuperCast. Phone assistants use the phone microphone. Check here for confirmation after pressing the button.</string>
     <string name="voice_alice_adb_about">The Alice panel uses %1$s (SuperCast), which needs ADB access through Android debugging or root. The default assistant needs no such setup.\n\nWithout root: install ADB on a computer, enable USB debugging on the phone, connect it by cable and approve debugging for that computer. Copy the command below and run it in Windows Command Prompt (cmd). Run it again after restarting the phone. With root, FT starts SuperCast automatically.</string>
     <string name="voice_alice_test">Test Alice on the phone</string>
     <string name="voice_alice_unavailable">Could not start Alice. Install and set up Yandex with Alice, then check that the phone permits launching it.</string>
@@ -667,4 +674,11 @@
     <string name="car_join_poll">WiFi Direct invitation check interval</string>
     <string name="car_join_poll_about">How often FT checks the invitation and group status while connecting. Applies to the next attempt.</string>
     <string name="car_join_poll_input">Interval, seconds</string>
+    <string name="touch_probe_start">Test multitouch on car screen</string>
+    <string name="touch_probe_stop">End multitouch test</string>
+    <string name="touch_probe_hint">Spread two fingers apart, then pinch them together. Test closes after 30 seconds.</string>
+    <string name="touch_probe_count">Touches %1$d · Distance %2$s px</string>
+    <string name="touch_probe_span">Two points detected · Largest distance change %1$d px</string>
+    <string name="touch_probe_missing">Second contact detected without coordinates</string>
+    <string name="touch_probe_wait">Waiting for two points</string>
 </resources>

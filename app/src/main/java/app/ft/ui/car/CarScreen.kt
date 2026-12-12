@@ -126,6 +126,7 @@ import app.ft.core.Links
 import app.ft.media.CarPlayer
 import app.ft.media.MediaLibrary
 import app.ft.projection.CarTouchZones
+import app.ft.projection.TouchProbe
 import app.ft.projection.CarTouchCalibration
 import app.ft.projection.MirrorSink
 import app.ft.ui.theme.CarTheme
@@ -189,6 +190,7 @@ fun CarScreen() {
                             CarRoot(style, state, aa, showAa)
                         }
                         if (!state.aaOverlay && !state.mirroring) TouchCalibrationOverlay()
+                        TouchProbeOverlay(state)
                     }
                 }
             }
@@ -503,6 +505,44 @@ private fun CarRoot(style: CarStyle, state: ScreenState, aa: AaState, showAa: Bo
             }
             // Key by request.id so reopening the panel creates a fresh AlicePanel lifecycle.
             assistant?.let { request -> key(request.id) { LeftToRight { AlicePanel(request) } } }
+        }
+    }
+}
+
+@Composable
+private fun TouchProbeOverlay(screen: ScreenState) {
+    val sample by TouchProbe.state.collectAsState()
+    val s = sample ?: return
+    val calibration by CarTouchCalibration.state.collectAsState()
+    DisposableEffect(Unit) { onDispose { TouchProbe.stop() } }
+    LaunchedEffect(screen.aaOverlay, screen.mirroring, screen.waitingForShare, calibration.step) {
+        if (!screen.aaOverlay && !screen.mirroring && !screen.waitingForShare && calibration.step == 0)
+            kotlinx.coroutines.delay(30_000)
+        TouchProbe.stop()
+    }
+    Box(Modifier.fillMaxSize().background(Color(0xFF0B1220))) {
+        Column(Modifier.align(Alignment.TopCenter).padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.touch_probe_hint), textAlign = TextAlign.Center)
+            val count = if (s.touch == null) 0 else if (s.distance == null) 1 else 2
+            Text(stringResource(R.string.touch_probe_count, count, s.distance?.toString() ?: "—"),
+                style = MaterialTheme.typography.titleLarge)
+        }
+        Text(when {
+            s.pairs > 0 -> stringResource(R.string.touch_probe_span, s.spread)
+            s.sawSecond -> stringResource(R.string.touch_probe_missing)
+            else -> stringResource(R.string.touch_probe_wait)
+        }, Modifier.align(Alignment.BottomCenter).padding(12.dp), textAlign = TextAlign.Center)
+        Canvas(Modifier.fillMaxSize()) {
+            val t = s.touch ?: return@Canvas
+            fun position(x: Int, y: Int) = Offset(size.width * x / s.width, size.height * y / s.height)
+            val first = position(t.x, t.y)
+            if (s.distance != null) {
+                val second = position(t.x2, t.y2)
+                drawLine(Color.White, first, second, 2.dp.toPx())
+                drawCircle(Color(0xFF53E5BB), 18.dp.toPx(), second)
+            }
+            drawCircle(Color(0xFF429CFF), 18.dp.toPx(), first)
         }
     }
 }

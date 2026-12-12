@@ -573,10 +573,17 @@
     <string name="aa_prepare_no_helper">Помощник запуска Android Auto не включён. Подключение к машине продолжается; включите помощник в настройках подключения.</string>
     <string name="aa_prepare_not_installed">Android Auto не установлен или доступна только заглушка. Подключение к машине продолжается.</string>
     <string name="aa_prepare_failed">Запуск сервера Android Auto не подтверждён. Подключение к машине продолжается; проверьте режим разработчика Android Auto или запустите сервер вручную.</string>
-    <string name="voice_assistant_title">Ассистент голосовой кнопки</string>
+    <string name="voice_assistant_title">Голосовая кнопка на руле</string>
     <string name="voice_assistant_default">Штатный (Android Auto / системный)</string>
     <string name="voice_assistant_alice">Алиса (Яндекс)</string>
-    <string name="voice_assistant_about">Для голосовой кнопки руля и действия «Голос». Штатный — ассистент Android Auto (Google), вне AA — системный. Алиса появляется в панели на экране машины через SuperCast. Сначала настройте SuperCast и «Яндекс — с Алисой». В этой версии используется микрофон телефона.</string>
+    <string name="voice_alice_panel">Алиса на экране авто (SuperCast)</string>
+    <string name="voice_alice_phone">Алиса на телефоне</string>
+    <string name="voice_google">Google (Android Auto / телефон)</string>
+    <string name="voice_google_test">Проверить Google на телефоне</string>
+    <string name="voice_google_unavailable">Не удалось вызвать Google. Проверьте, установлено ли приложение Google.</string>
+    <string name="voice_wheel_received">FT получил нажатие голосовой кнопки</string>
+    <string name="voice_aa_only">В режиме «Только Android Auto» голосовая кнопка на руле вызывает помощника Android Auto. Чтобы выбрать другого, отключите этот режим.</string>
+    <string name="voice_assistant_about">В Android Auto кнопка вызывает его помощника, в FT — системного. Можно выбрать Google или Алису. Для Алисы на экране авто нужен SuperCast. На телефоне используется его микрофон. Если кнопка не работает, проверьте, появляется ли здесь отметка о нажатии.</string>
     <string name="voice_alice_adb_about">Панель Алисы использует «%1$s» (SuperCast). Нужен ADB — доступ через отладку Android — либо root. Со штатным ассистентом эта настройка не требуется.\n\nБез root: установите ADB на компьютере, включите на телефоне «Отладка по USB», подключите его кабелем и разрешите отладку для этого компьютера. Скопируйте команду ниже и выполните её в командной строке Windows (cmd). После перезагрузки телефона выполните команду снова. С root FT запускает SuperCast автоматически.</string>
     <string name="voice_alice_test">Проверить Алису на телефоне</string>
     <string name="voice_alice_unavailable">Не удалось вызвать Алису. Установите и настройте «Яндекс — с Алисой» и проверьте, разрешает ли телефон запуск приложения.</string>
@@ -666,4 +673,11 @@
     <string name="car_join_poll">Интервал проверки приглашения Wi-Fi Direct</string>
     <string name="car_join_poll_about">Как часто FT проверяет состояние приглашения и группы во время подключения. Применяется со следующей попытки.</string>
     <string name="car_join_poll_input">Интервал, с</string>
+    <string name="touch_probe_start">Проверить мультитач на экране авто</string>
+    <string name="touch_probe_stop">Завершить проверку мультитача</string>
+    <string name="touch_probe_hint">Разведите и сведите два пальца на экране. Тест закроется через 30 секунд.</string>
+    <string name="touch_probe_count">Касаний %1$d · Расстояние %2$s пикс.</string>
+    <string name="touch_probe_span">Две точки · Максимальное изменение расстояния %1$d пикс.</string>
+    <string name="touch_probe_missing">Второе касание есть, но без координат</string>
+    <string name="touch_probe_wait">Жду касания двумя пальцами</string>
 </resources>

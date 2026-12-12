@@ -557,10 +557,17 @@
     <string name="aa_prepare_failed">نەتوانرا دەستپێکردنی ڕاژەکاری Android Auto پشتڕاست بکرێتەوە. پەیوەندی بە ئۆتۆمبێلەکەوە بەردەوام دەبێت؛ دۆخی گەشەپێدەری Android Auto بپشکنە یان ڕاژەکارەکە بە دەست دەست پێبکە.</string>
     <string name="aa_starter_service_label">FT — ڕاژەکاری Android Auto</string>
     <string name="aa_starter_service_desc">لە کاتی داواکارییەکی کورتی دەستپێکردنی ڕاژەکار، ڕێکخستنەکانی Android Auto دەخوێنێتەوە و «Start head unit server» هەڵدەبژێرێت. کە تەواو بوو دەگەڕێتەوە بۆ FT. ناتوانێت جووڵە بنێرێت. جیا لە دەستلێدانی ئۆتۆمبێلی FT هەڵدەکرێت.</string>
-    <string name="voice_assistant_title">یاریدەدەری دوگمەی دەنگ</string>
+    <string name="voice_assistant_title">دوگمەی دەنگی سەر سوکان</string>
     <string name="voice_assistant_default">بنەڕەت (Android Auto / سیستەم)</string>
     <string name="voice_assistant_alice">ئەلیس (Yandex)</string>
-    <string name="voice_assistant_about">بۆ دوگمەی دەنگی سوکان و کرداری دەنگ. هەڵبژاردەی بنەڕەتی یاریدەدەری Android Auto (Google) بەکاردەهێنێت، لە دەرەوەی AA یاریدەدەری مۆبایل. ئەلیس لە پانێڵێک لە شاشەی ئۆتۆمبێل بە SuperCast دەردەکەوێت. سەرەتا SuperCast و Yandex لەگەڵ ئەلیس ڕێک بخە. ئەم وەشانە مایکرۆفۆنی مۆبایل بەکاردەهێنێت.</string>
+    <string name="voice_alice_panel">ئەلیس لەسەر شاشەی ئۆتۆمبێل (SuperCast)</string>
+    <string name="voice_alice_phone">ئەلیس لەسەر مۆبایل</string>
+    <string name="voice_google">Google (Android Auto / مۆبایل)</string>
+    <string name="voice_google_test">تاقیکردنەوەی Google لەسەر مۆبایل</string>
+    <string name="voice_google_unavailable">Google نەکرایەوە. دڵنیابە لە دامەزراندنی Google.</string>
+    <string name="voice_wheel_received">فشاری دوگمەی دەنگ گەیشتە FT</string>
+    <string name="voice_aa_only">لە دۆخی تەنها Android Auto دوگمەکە یاریدەدەری Android Auto بەکاردەهێنێت. بۆ هەڵبژاردنی یاریدەدەرێکی تر ئەم دۆخە بکوژێنەوە.</string>
+    <string name="voice_assistant_about">بە شێوەی بنەڕەت یاریدەدەری Android Auto یان یاریدەدەری سیستەم لە FT بەکاردێت. دەتوانیت Google یان ئەلیس هەڵبژێریت. ئەلیس لەسەر شاشەی ئۆتۆمبێل پێویستی بە SuperCast هەیە. لەسەر مۆبایل مایکرۆفۆنی مۆبایل بەکاردێت. لێرە پشکنینی گەیشتنی فشاری دوگمەکە بکە.</string>
     <string name="voice_alice_adb_about">پانێڵی ئەلیس %1$s (SuperCast) بەکاردەهێنێت. پێویستی بە دەستگەیشتنی ADB لە ڕێگەی دیباگی Android یان root هەیە. یاریدەدەری بنەڕەتی پێویستی بەم ڕێکخستنە نییە.\n\nبێ root: لە کۆمپیوتەر ADB دابمەزرێنە، USB debugging لە مۆبایل چالاک بکە، بە کابڵ بیبەستەوە و ڕێگە بە دیباگی ئەم کۆمپیوتەرە بدە. فەرمانی خوارەوە کۆپی بکە و لە Windows Command Prompt (cmd) جێبەجێی بکە. دوای ڕیستارتی مۆبایل دووبارەی بکەرەوە. بە root، FT خۆکارانە SuperCast دەست پێ دەکات.</string>
     <string name="voice_alice_test">تاقیکردنەوەی ئەلیس لە مۆبایل</string>
     <string name="voice_alice_unavailable">ئەلیس نەکرایەوە. Yandex لەگەڵ ئەلیس دابمەزرێنە و ڕێکی بخە، پشکنە تەلەفۆن ڕێگە بە کردنەوەی بەرنامەکە دەدات.</string>
@@ -666,4 +673,11 @@
     <string name="car_join_poll">ماوەی نێوان پشکنینەکانی بانگهێشتی Wi-Fi Direct</string>
     <string name="car_join_poll_about">دیاری دەکات FT لە کاتی پەیوەستبووندا هەر چەندە بارودۆخی بانگهێشت و گرووپەکە بپشکنێت. لە هەوڵی داهاتووەوە جێبەجێ دەکرێت.</string>
     <string name="car_join_poll_input">ماوە بە چرکە</string>
+    <string name="touch_probe_start">تاقیکردنەوەی فرەدەستدان لەسەر شاشەی ئۆتۆمبێل</string>
+    <string name="touch_probe_stop">کۆتاییهێنان بە تاقیکردنەوە</string>
+    <string name="touch_probe_hint">دوو پەنجە لە یەک دوور بکەرەوە و پاشان نزیکیان بکەرەوە. تاقیکردنەوەکە دوای 30 چرکە کۆتایی دێت.</string>
+    <string name="touch_probe_count">ژمارەی دەستدانەکان %1$d · دووری %2$s پیکسڵ</string>
+    <string name="touch_probe_span">دوو خاڵ دۆزرانەوە · گەورەترین گۆڕانی دووری %1$d پیکسڵ</string>
+    <string name="touch_probe_missing">دەستدانی دووەم بەبێ هاوشوێن دۆزرایەوە</string>
+    <string name="touch_probe_wait">چاوەڕوانی دوو خاڵین</string>
 </resources>
