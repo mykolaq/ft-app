@@ -82,14 +82,21 @@ jobs:
             const result = await res.json().catch(() => null)
             console.log(path, res.status, result?.code === 'OK' ? 'OK' : 'failed')
             if (!res.ok || result?.code !== 'OK') {
-              if (path !== '/auth/') console.log('RuStore:', String(result?.message).slice(0,350))
+              if (path === '/auth/') {
+                const reason = String(result?.message ?? '').replace(/[^a-zA-Zа-яА-ЯёЁ ]/g,' ').replace(/[a-zA-Z]{16,}/g,'').slice(0,110)
+                console.log('Auth error:', reason, res.headers.get('content-type'))
+              } else console.log('RuStore:', String(result?.message).slice(0,350))
               throw Error('RuStore request failed')
             }
             return result.body ?? result.content
           }
           const keyId = process.env.RUSTORE_KEY_ID.trim()
           const key = process.env.RUSTORE_PRIVATE_KEY.trim()
-          const timestamp = new Date().toISOString().replace('Z','+00:00')
+          const clock = await fetch('https://public-api-m.rustore.ru/public/auth/', {method:'HEAD', redirect:'error'})
+          const serverTime = Date.parse(clock.headers.get('date'))
+          const now = Number.isFinite(serverTime) ? serverTime : Date.now()
+          console.log('Clock offset seconds:', Math.round((now - Date.now())/1000))
+          const timestamp = new Date(now + 10800000).toISOString().replace('Z','+03:00')
           const signature = sign('RSA-SHA512', Buffer.from(keyId + timestamp),
             key.startsWith('-----') ? key : {key: Buffer.from(key,'base64'), format:'der', type:'pkcs8'}).toString('base64')
           headers['Public-Token'] = (await api('/auth/', {keyId, timestamp, signature})).jwe
