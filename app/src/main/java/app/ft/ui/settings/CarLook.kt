@@ -468,23 +468,32 @@ fun CarConnectSettings() {
 internal fun OpenOnConnectSetting(p: app.ft.core.Prefs = FTApp.instance.prefs, enabled: Boolean = true) {
     val context = LocalContext.current
     var picking by remember { mutableStateOf(false) }
-    var tick by remember { mutableIntStateOf(0) }
-    val chosen = remember(tick) { p.openOnConnect }
+    var chosen by remember(p) { mutableStateOf(p.launchTarget) }
+    androidx.compose.runtime.DisposableEffect(p) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == "openOnConnect" || key == "aaOnly" || key == "aaAutoStart") {
+                chosen = p.launchTarget
+            }
+        }
+        p.registerListener(listener)
+        onDispose { p.unregisterListener(listener) }
+    }
+    val editable = enabled && !p.aaOnly
     OptionRow(
         stringResource(R.string.connect_open),
         chosen.ifEmpty { null }?.let { tileLabel(context, it) } ?: stringResource(R.string.connect_open_none),
-        enabled = enabled
+        enabled = editable
     ) { picking = true }
-    if (picking && enabled) {
+    if (picking && editable) {
         TilePicker(
             pickerTitle = stringResource(R.string.connect_picker),
+            allowAa = app.ft.aa.AaInstaller.installed(context),
             current = chosen.ifEmpty { null },
             canRemove = chosen.isNotEmpty(),
             removeLabel = stringResource(R.string.connect_open_none),
             onDismiss = { picking = false },
             onPick = { key ->
                 p.openOnConnect = key.orEmpty()
-                tick++
             }
         )
     }
@@ -620,13 +629,13 @@ private fun installedApps(): List<AppCatalog.App> {
 
 /** Bottom sheet listing built-in car tiles and installed apps for assigning or removing a launcher button. */
 @Composable
-private fun TilePicker(current: String?, canRemove: Boolean, onDismiss: () -> Unit, removeLabel: String? = null, pickerTitle: String? = null, onPick: (String?) -> Unit) {
+private fun TilePicker(current: String?, canRemove: Boolean, onDismiss: () -> Unit, removeLabel: String? = null, pickerTitle: String? = null, allowAa: Boolean = true, onPick: (String?) -> Unit) {
     val context = LocalContext.current
     val apps = installedApps()
     val title = pickerTitle ?: if (current == null) stringResource(R.string.look_add_button) else stringResource(R.string.look_change_button, tileLabel(context, current))
     val remove = removeLabel ?: stringResource(R.string.action_remove)
     var query by rememberSaveable { mutableStateOf("") }
-    val tiles = CarStyle.BUILT_IN_TILES.filter { tileLabel(context, it).contains(query.trim(), ignoreCase = true) }
+    val tiles = CarStyle.BUILT_IN_TILES.filter { (allowAa || it != "aa") && tileLabel(context, it).contains(query.trim(), ignoreCase = true) }
     val matches = apps.filter { it.label.contains(query.trim(), ignoreCase = true) }
     ListSheet(
         title = title,

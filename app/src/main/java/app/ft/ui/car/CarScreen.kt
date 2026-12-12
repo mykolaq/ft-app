@@ -853,13 +853,13 @@ internal fun NowPlayingCardBody(player: CarPlayer.State, onOpen: () -> Unit, int
                 if (t != null) {
                     LeftToRight {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            MiniKey(CarIcons.Previous, 40.dp) { CarPlayer.previous() }
-                            MiniKey(if (player.playing) CarIcons.Pause else CarIcons.Play, 50.dp, filled = true) { CarPlayer.toggle() }
-                            MiniKey(CarIcons.Next, 40.dp) { CarPlayer.next() }
+                            MiniKey(CarIcons.Previous, R.string.track_previous) { CarPlayer.previous() }
+                            MiniKey(if (player.playing) CarIcons.Pause else CarIcons.Play, if (player.playing) R.string.track_pause else R.string.track_play, filled = true) { CarPlayer.toggle() }
+                            MiniKey(CarIcons.Next, R.string.track_next) { CarPlayer.next() }
                         }
                     }
                 } else {
-                    MiniKey(CarIcons.Shuffle, 50.dp, filled = true) {
+                    MiniKey(CarIcons.Shuffle, R.string.music_shuffle_all, filled = true) {
                         if (interactive) scope.launch {
                             val songs = MediaLibrary.songs(context)
                             if (songs.isEmpty()) onOpen() else {
@@ -883,15 +883,15 @@ internal fun NowPlayingCardBody(player: CarPlayer.State, onOpen: () -> Unit, int
 }
 
 @Composable
-private fun MiniKey(icon: ImageVector, size: androidx.compose.ui.unit.Dp, filled: Boolean = false, onClick: () -> Unit) {
+private fun MiniKey(icon: ImageVector, description: Int, filled: Boolean = false, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
         color = if (filled) MaterialTheme.colorScheme.primary else Color.Transparent,
         contentColor = if (filled) MaterialTheme.colorScheme.onPrimary else Color.White,
-        modifier = Modifier.padding(horizontal = 2.dp).size(size)
+        modifier = Modifier.size(56.dp)
     ) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, modifier = Modifier.size(size * 0.5f)) }
+        Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = stringResource(description), modifier = Modifier.size(if (filled) 25.dp else 20.dp)) }
     }
 }
 

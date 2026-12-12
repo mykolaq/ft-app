@@ -111,6 +111,7 @@
     <string name="car_name_label">Nazwa widoczna w aucie</string>
     <string name="car_p2p_label">Nazwa Wi-Fi Direct (puste = dowolne CarLife)</string>
     <string name="car_bt_label">Nazwa Bluetooth do autostartu (puste = dowolna)</string>
+    <string name="hotspot_calls_setup">Aby rozmawiać przez zestaw samochodowy, włącz „%1$s”, a następnie dotknij „%2$s”.</string>
     <string name="car_bt_reconnect">Połącz ponownie z Bluetooth auta</string>
     <string name="car_bt_reconnect_about">Gdy sparowane auto jest wykrywalne w pobliżu, FT próbuje przywrócić utracony profil do trzech razy. Licznik zeruje się po minucie stabilnego połączenia. Działanie zależy od telefonu.</string>
     <string name="car_bt_companion_title">Rozmowy Bluetooth w trybie hotspotu</string>
@@ -201,17 +202,7 @@
     <string name="home_way_hotspot">Przez hotspot</string>
     <string name="home_connection">Połączenie</string>
     <string name="mode_hotspot">Hotspot</string>
-    <string name="hotspot_system">Hotspot systemowy</string>
-    <string name="hotspot_local">Lokalny hotspot FT</string>
-    <string name="hotspot_local_version">Lokalny hotspot FT wymaga Androida 16 QPR2 (API 36.1) lub nowszego.</string>
-    <string name="hotspot_local_help">FT uruchamia tę sieć Wi-Fi dla CarLife, gdy powiązane auto łączy się przez Bluetooth. Sieć działa tylko lokalnie.</string>
-    <string name="hotspot_local_credentials">W aucie połącz się z siecią %1$s, używając hasła %2$s.</string>
-    <string name="hotspot_local_starting">Uruchamianie hotspotu FT…</string>
-    <string name="hotspot_local_failed">Android nie mógł uruchomić hotspotu FT. Spróbuj ponownie lub wybierz hotspot systemowy.</string>
-    <string name="hotspot_local_start">Uruchom hotspot FT</string>
-    <string name="hotspot_local_link_help">Powiąż auto w Androidzie, aby FT mogło uruchamiać lokalny hotspot po połączeniu auta przez Bluetooth.</string>
-    <string name="hotspot_local_existing">Hotspot już działa. Wyłącz go, aby uruchomić hotspot FT.</string>
-    <string name="mode_direct">Wi-Fi + Bluetooth</string>
+    <string name="mode_direct">Wi-Fi Direct</string>
     <string name="mode_usb">USB</string>
     <string name="home_usb_takes_over">Auto jest połączone przez USB. Po odłączeniu kabla FT wróci do trybu %1$s.</string>
     <string name="home_use_mode">Użyj %1$s</string>
@@ -254,7 +245,7 @@
     <string name="step_asking_car">Wysyłanie prośby o włączenie do auta</string>
     <string name="step_waiting_car_connect">Oczekiwanie na połączenie z autem</string>
     <string name="step_car_wifi_recovery">Po kilku próbach nie udało się połączyć przez Wi-Fi Direct. Otwórz ponownie CarLife w aucie. Jeśli działa CarPlay, rozłącz go i spróbuj ponownie.</string>
-    <string name="refused_hotspot">Auto próbuje użyć hotspotu, ale w FT wybrano Wi-Fi + Bluetooth</string>
+    <string name="refused_hotspot">Auto próbuje użyć hotspotu, ale w FT wybrano Wi-Fi Direct</string>
     <string name="refused_direct">Auto próbuje użyć Wi-Fi Direct, ale w FT wybrano hotspot</string>
     <string name="blocked_baidu">Baidu CarLife blokuje połączenie z autem. Wymuś zatrzymanie tej aplikacji, aby auto mogło połączyć się z FT.</string>
     <string name="blocked_other">Inna aplikacja zajmuje porty CarLife. Zamknij pozostałe aplikacje samochodowe, aby auto mogło połączyć się z FT.</string>
@@ -409,7 +400,7 @@
     <string name="wheel_action_play">Odtwórz lub wstrzymaj</string>
     <string name="wheel_action_voice">Asystent głosowy</string>
     <string name="connect_open">Otwórz po połączeniu z autem</string>
-    <string name="connect_open_none">Nic</string>
+    <string name="connect_open_none">Ekran główny FT</string>
     <string name="settings_backup_title">Kopia zapasowa</string>
     <string name="settings_backup_about">Zapisz ustawienia lub udostępnij wygląd ekranu auta</string>
     <string name="backup_about">Zapisz wszystkie ustawienia w pliku i przywróć je na tym lub innym telefonie.</string>
@@ -527,10 +518,6 @@
     <string name="supercast_screen_off_about">Naciśnij przycisk zasilania, aby użyć telefonu. Ekran ponownie zgaśnie po ustawionym czasie bezczynności.</string>
     <string name="car_join_timeout_error">Nie udało się połączyć z autem przez Wi-Fi Direct w ciągu %1$d s. FT spróbuje ponownie. Sprawdź, czy CarLife jest otwarte w aucie, lub zwiększ limit czasu połączenia.</string>
     <string name="car_join_timeout_action">Ustawienia połączenia</string>
-    <string name="look_phone_style">Wygląd aplikacji</string>
-    <string name="look_phone_style_about">Zmienia ekran główny i listę ustawień FT w telefonie. Ekran auta pozostaje bez zmian.</string>
-    <string name="look_phone_classic">Domyślny</string>
-    <string name="look_phone_modern">Alternatywny</string>
     <string name="look_phone_glass">Matowe szkło</string>
     <string name="look_phone_glass_about">Dodaje półprzezroczyste rozmycie do pasków aplikacji i paneli wyboru na telefonie. Ekran auta pozostaje bez zmian.</string>
     <string name="aa_show_return_button">Pokaż przycisk powrotu do FT w Android Auto</string>
@@ -680,4 +667,27 @@
         <item>listopada</item>
         <item>grudnia</item>
     </string-array>
+    <string name="mode_hotspot_help">Połącz samochód z hotspotem telefonu.</string>
+    <string name="mode_direct_help">Telefon połączy się przez Bluetooth i Wi-Fi Direct.</string>
+    <string name="mode_usb_help">Połącz telefon z samochodem kablem USB.</string>
+    <string name="step_enable_hotspot">Włącz hotspot</string>
+    <string name="step_connect_car">Połącz samochód</string>
+    <string name="setup_calls">Skonfiguruj połączenia</string>
+    <string name="device_details">Szczegóły</string>
+    <string name="iccoa_no_match">Nie wykryto systemu Carlink. Wyświetlono wszystkie urządzenia w pobliżu.</string>
+    <string name="track_previous">Poprzedni utwór</string>
+    <string name="track_next">Następny utwór</string>
+    <string name="track_play">Odtwórz</string>
+    <string name="track_pause">Pauza</string>
+    <string name="ui_search">Szukaj we wszystkich ustawieniach</string>
+    <string name="ui_car">Samochód</string>
+    <string name="ui_current">Bieżący profil · %1$s</string>
+    <string name="ui_all">Dla wszystkich profili</string>
+    <string name="ui_connect">Połączenie i uruchamianie</string>
+    <string name="ui_display">Ekran i sterowanie</string>
+    <string name="ui_app">Aplikacja</string>
+    <string name="ui_data">Dane i diagnostyka</string>
+    <string name="ui_empty">Brak wyników</string>
+    <string name="ui_permissions">Uprawnienia FT</string>
+    <string name="ui_optional">Opcjonalne</string>
 </resources>

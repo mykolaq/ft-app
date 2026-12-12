@@ -111,6 +111,7 @@
     <string name="car_name_label">Anzeigename im Auto</string>
     <string name="car_p2p_label">Wi-Fi Direct-Name (leer = beliebiges CarLife)</string>
     <string name="car_bt_label">Bluetooth-Name für Autostart (leer = beliebig)</string>
+    <string name="hotspot_calls_setup">Für Anrufe über das Auto aktiviere „%1$s“ und tippe dann auf „%2$s“.</string>
     <string name="car_bt_reconnect">Fahrzeug-Bluetooth erneut verbinden</string>
     <string name="car_bt_reconnect_about">Ist das gekoppelte Auto in der Nähe sichtbar, versucht FT bis zu dreimal, ein getrenntes Profil wieder zu verbinden. Nach einer Minute stabiler Verbindung wird der Zähler zurückgesetzt. Die Unterstützung hängt vom Handy ab.</string>
     <string name="car_bt_companion_title">Bluetooth-Anrufe im Hotspot-Modus</string>
@@ -197,21 +198,11 @@
     <string name="home_detail_starting">Anzeige im Auto startet</string>
     <string name="home_detail_off">Zum Verbinden mit dem Auto einschalten</string>
     <string name="home_way_usb">Über USB</string>
-    <string name="home_way_direct">Über WLAN + Bluetooth</string>
+    <string name="home_way_direct">Über Wi-Fi Direct</string>
     <string name="home_way_hotspot">Über Hotspot</string>
     <string name="home_connection">Verbindung</string>
     <string name="mode_hotspot">Hotspot</string>
-    <string name="hotspot_system">System-Hotspot</string>
-    <string name="hotspot_local">Lokaler FT-Hotspot</string>
-    <string name="hotspot_local_version">Der lokale FT-Hotspot erfordert mindestens Android 16 QPR2 (API 36.1).</string>
-    <string name="hotspot_local_help">FT startet dieses WLAN für CarLife, wenn sich das verknüpfte Auto über Bluetooth verbindet. Es bietet nur eine lokale Verbindung.</string>
-    <string name="hotspot_local_credentials">Verbinde das Auto mit %1$s. Passwort: %2$s.</string>
-    <string name="hotspot_local_starting">FT-Hotspot startet…</string>
-    <string name="hotspot_local_failed">Android konnte den FT-Hotspot nicht starten. Versuche es erneut oder wähle den System-Hotspot.</string>
-    <string name="hotspot_local_start">FT-Hotspot starten</string>
-    <string name="hotspot_local_link_help">Verknüpfe dein Auto in Android, damit FT den lokalen Hotspot beim Verbinden über Bluetooth starten kann.</string>
-    <string name="hotspot_local_existing">Ein Hotspot ist bereits aktiv. Schalte ihn aus, um den FT-Hotspot zu starten.</string>
-    <string name="mode_direct">WLAN + BT</string>
+    <string name="mode_direct">Wi-Fi Direct</string>
     <string name="mode_usb">USB</string>
     <string name="home_usb_takes_over">Das Auto ist per USB verbunden. Nach dem Abziehen wechselt FT zurück zu %1$s.</string>
     <string name="home_use_mode">%1$s verwenden</string>
@@ -254,7 +245,7 @@
     <string name="step_asking_car">Aktivierung am Auto angefordert</string>
     <string name="step_waiting_car_connect">Warten auf Verbindung vom Auto</string>
     <string name="step_car_wifi_recovery">Wi-Fi Direct konnte nach mehreren Versuchen keine Verbindung herstellen. Öffne CarLife im Auto erneut. Falls CarPlay aktiv ist, trenne es und versuche es erneut.</string>
-    <string name="refused_hotspot">Das Auto versucht es über den Hotspot, in FT ist WLAN + Bluetooth eingestellt</string>
+    <string name="refused_hotspot">Das Auto versucht es über den Hotspot, in FT ist Wi-Fi Direct eingestellt</string>
     <string name="refused_direct">Das Auto versucht es über Wi-Fi Direct, in FT ist Hotspot eingestellt</string>
     <string name="blocked_baidu">Baidu CarLife belegt die Verbindung zum Auto. Erzwinge das Beenden der App, damit sich das Auto mit FT verbindet.</string>
     <string name="blocked_other">Eine andere App belegt die CarLife-Ports. Schließe andere Fahrzeug-Apps, damit sich das Auto mit FT verbindet.</string>
@@ -432,7 +423,7 @@
     <string name="wheel_action_play">Wiedergabe oder Pause</string>
     <string name="wheel_action_voice">Sprachassistent</string>
     <string name="connect_open">Beim Verbinden mit dem Auto öffnen</string>
-    <string name="connect_open_none">Nichts</string>
+    <string name="connect_open_none">FT-Startbildschirm</string>
     <string name="settings_backup_title">Sicherung</string>
     <string name="settings_backup_about">Einstellungen sichern oder Design des Autodisplays teilen</string>
     <string name="backup_about">Sichere alle Einstellungen in einer Datei und lade sie auf diesem oder einem anderen Handy wieder.</string>
@@ -550,10 +541,6 @@
     <string name="supercast_screen_off_about">Drücke die Ein-/Aus-Taste, um das Handy zu nutzen. Nach der eingestellten Zeit wird das Display wieder dunkel.</string>
     <string name="car_join_timeout_error">Keine Verbindung zum Auto über Wi-Fi Direct innerhalb von %1$d s. FT versucht es automatisch erneut. Prüfe, ob CarLife auf dem Autodisplay geöffnet ist, oder erhöhe das Zeitlimit.</string>
     <string name="car_join_timeout_action">Verbindungseinstellungen</string>
-    <string name="look_phone_style">App-Design</string>
-    <string name="look_phone_style_about">Ändert die Startseite und die Einstellungsliste von FT auf diesem Handy. Das Autodisplay bleibt unverändert.</string>
-    <string name="look_phone_classic">Standard</string>
-    <string name="look_phone_modern">Alternativ</string>
     <string name="look_phone_glass">Milchglas</string>
     <string name="look_phone_glass_about">Zeigt App-Leisten und Auswahlfelder auf diesem Handy halbtransparent mit Weichzeichnung. Das Autodisplay bleibt unverändert.</string>
     <string name="aa_show_return_button">FT-Rückkehrtaste in Android Auto anzeigen</string>
@@ -680,4 +667,27 @@
     <string name="touch_probe_span">Zwei Punkte erkannt · Größte Abstandsänderung: %1$d px</string>
     <string name="touch_probe_missing">Zweite Berührung ohne Koordinaten erkannt</string>
     <string name="touch_probe_wait">Warten auf zwei Punkte</string>
+    <string name="mode_hotspot_help">Verbinde das Auto mit dem Hotspot des Smartphones.</string>
+    <string name="mode_direct_help">Die Verbindung erfolgt über Bluetooth und Wi-Fi Direct.</string>
+    <string name="mode_usb_help">Verbinde das Smartphone per USB-Kabel mit dem Auto.</string>
+    <string name="step_enable_hotspot">Hotspot einschalten</string>
+    <string name="step_connect_car">Auto verbinden</string>
+    <string name="setup_calls">Anrufe einrichten</string>
+    <string name="device_details">Details</string>
+    <string name="iccoa_no_match">Kein Carlink-System erkannt. Alle Geräte in der Nähe werden angezeigt.</string>
+    <string name="track_previous">Vorheriger Titel</string>
+    <string name="track_next">Nächster Titel</string>
+    <string name="track_play">Abspielen</string>
+    <string name="track_pause">Pause</string>
+    <string name="ui_search">Alle Einstellungen durchsuchen</string>
+    <string name="ui_car">Auto</string>
+    <string name="ui_current">Aktuelles Profil · %1$s</string>
+    <string name="ui_all">Für alle Profile</string>
+    <string name="ui_connect">Verbindung und Start</string>
+    <string name="ui_display">Anzeige und Steuerung</string>
+    <string name="ui_app">App</string>
+    <string name="ui_data">Daten und Diagnose</string>
+    <string name="ui_empty">Keine Ergebnisse</string>
+    <string name="ui_permissions">FT-Berechtigungen</string>
+    <string name="ui_optional">Optional</string>
 </resources>

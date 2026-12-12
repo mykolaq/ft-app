@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="car_protocol">Sistema de conexão</string>
+    <string name="car_protocol">Sistema do carro</string>
     <string name="car_protocol_about">Escolha o sistema de conexão exibido na tela do carro. Se o FT estiver ativo, a conexão será reiniciada ao trocar de sistema.</string>
     <string name="iccoa_title">ICCOA Carlink (experimental)</string>
     <string name="iccoa_home_setup">Abra o ICCOA Carlink no carro e escolha seu carro abaixo.</string>

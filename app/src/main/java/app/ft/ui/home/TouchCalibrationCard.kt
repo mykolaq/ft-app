@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import app.ft.FTApp
 import app.ft.R
+import app.ft.projection.TouchProbe
 import app.ft.core.CarProfile
 import app.ft.core.CarProfiles
 import app.ft.core.CarProtocol
@@ -56,10 +57,11 @@ import java.io.File
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TouchCalibrationCard(car: CarProfile, projecting: Boolean, projectionModeOpen: Boolean) {
+internal fun TouchCalibrationCard(car: CarProfile, projecting: Boolean, projectionModeOpen: Boolean, canProbe: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by CarTouchCalibration.state.collectAsState()
+    val probe by TouchProbe.state.collectAsState()
     val revision by CarTouchCalibration.savedRevision.collectAsState()
     val saved = remember(car.id, revision) { CarTouchCalibration.saved(context, car.id) }
     val carName = if (car.id == CarProfiles.LEGACY_ID && car.name == CarProfiles.DEFAULT_NAME)
@@ -105,7 +107,7 @@ internal fun TouchCalibrationCard(car: CarProfile, projecting: Boolean, projecti
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.touch_cal_title), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(if (canProbe) R.string.check_touch else R.string.touch_cal_title), style = MaterialTheme.typography.labelLarge)
                 Text(
                     stringResource(R.string.touch_cal_about),
                     style = MaterialTheme.typography.bodySmall,
@@ -125,6 +127,10 @@ internal fun TouchCalibrationCard(car: CarProfile, projecting: Boolean, projecti
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (canProbe) {
+                TouchProbeButton()
+                Text(stringResource(R.string.touch_cal_title), style = MaterialTheme.typography.labelLarge)
+            }
             val hint = when {
                 calibrating && state.retry && state.step == 1 -> stringResource(R.string.touch_cal_retry)
                 calibrating -> stringResource(R.string.touch_cal_step, state.step)
@@ -143,7 +149,7 @@ internal fun TouchCalibrationCard(car: CarProfile, projecting: Boolean, projecti
                     Text(stringResource(R.string.touch_cal_open_ft))
                 }
             } else {
-                FilledTonalButton(enabled = projecting, onClick = IccoaService::calibrateTouch) {
+                FilledTonalButton(enabled = projecting && probe == null, onClick = IccoaService::calibrateTouch) {
                     Text(stringResource(R.string.touch_cal_start))
                 }
             }
@@ -221,5 +227,17 @@ internal fun TouchCalibrationCard(car: CarProfile, projecting: Boolean, projecti
                 TextButton(onClick = { pending = null }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
+    }
+}
+
+@Composable
+internal fun TouchProbeButton() {
+    val probe by TouchProbe.state.collectAsState()
+    val calibration by CarTouchCalibration.state.collectAsState()
+    TextButton(
+        enabled = calibration.step == 0,
+        onClick = { if (probe == null) TouchProbe.start() else TouchProbe.stop() }
+    ) {
+        Text(stringResource(if (probe == null) R.string.touch_probe_start else R.string.touch_probe_stop))
     }
 }
