@@ -82,7 +82,7 @@ jobs:
             const result = await res.json().catch(() => null)
             console.log(path, res.status, result?.code === 'OK' ? 'OK' : 'failed')
             if (!res.ok || result?.code !== 'OK') {
-              if (path === '/auth/') {
+              if (path === '/auth') {
                 const reason = String(result?.message ?? '').replace(/[^a-zA-Zа-яА-ЯёЁ ]/g,' ').replace(/[a-zA-Z]{16,}/g,'').slice(0,110)
                 console.log('Auth error:', reason, res.headers.get('content-type'))
               } else console.log('RuStore:', String(result?.message).slice(0,350))
@@ -90,7 +90,8 @@ jobs:
             }
             return result.body ?? result.content
           }
-          const keyId = process.env.RUSTORE_KEY_ID.trim()
+          const keyId = process.env.RUSTORE_KEY_ID.trim().replace(/^["']|["']$/g, '').trim()
+          if (!/^\d+$/.test(keyId)) throw Error('RUSTORE_KEY_ID must contain only the numeric key ID')
           const key = process.env.RUSTORE_PRIVATE_KEY.trim()
           const clock = await fetch('https://public-api-m.rustore.ru/public/auth/', {method:'HEAD', redirect:'error'})
           const serverTime = Date.parse(clock.headers.get('date'))
@@ -99,7 +100,7 @@ jobs:
           const timestamp = new Date(now + 10800000).toISOString().replace('Z','+03:00')
           const signature = sign('RSA-SHA512', Buffer.from(keyId + timestamp),
             key.startsWith('-----') ? key : {key: Buffer.from(key,'base64'), format:'der', type:'pkcs8'}).toString('base64')
-          headers['Public-Token'] = (await api('/auth/', {keyId, timestamp, signature})).jwe
+          headers['Public-Token'] = (await api('/auth', {keyId, timestamp, signature})).jwe
           assert(headers['Public-Token'])
           const versions = async query => (await api(base + '?' + query)).content
           const history = await versions('page=0&size=100')
