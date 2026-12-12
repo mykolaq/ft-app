@@ -49,6 +49,9 @@ val rustoreSigning = loadSigningSpec(
 )
 
 android {
+    // Keep every translation available offline to FT's in-app language picker.
+    bundle.language.enableSplit = false
+
     namespace = "app.ft"
     compileSdk {
         version = release(36) {

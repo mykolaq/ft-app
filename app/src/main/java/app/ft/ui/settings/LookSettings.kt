@@ -112,4 +112,10 @@ private fun name(l: Language): String = when (l) {
     Language.BADINI -> "کوردی (بادینی)"
     Language.RUSSIAN -> "Русский"
     Language.CHINESE -> "简体中文"
+    Language.GERMAN -> "Deutsch"
+    Language.SPANISH -> "Español"
+    Language.UKRAINIAN -> "Українська"
+    Language.POLISH -> "Polski"
+    Language.ITALIAN -> "Italiano"
+    Language.PORTUGUESE -> "Português (Brasil)"
 }
