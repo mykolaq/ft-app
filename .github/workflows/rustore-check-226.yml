@@ -59,7 +59,7 @@ jobs:
           import { sign } from 'node:crypto'
           import { readFileSync } from 'node:fs'
           import assert from 'node:assert/strict'
-          const whatsNew = 'РћР±РЅРѕРІРёР»Рё РіР»Р°РІРЅС‹Р№ СЌРєСЂР°РЅ Рё РЅР°СЃС‚СЂРѕР№РєРё, РґРѕР±Р°РІРёР»Рё РїРѕРёСЃРє Рё РЅРѕРІС‹Рµ СЏР·С‹РєРё. РќР° СЃРѕРІРјРµСЃС‚РёРјС‹С… РјР°РіРЅРёС‚РѕР»Р°С… РјРѕР¶РЅРѕ РјРµРЅСЏС‚СЊ РјР°СЃС€С‚Р°Р± РєР°СЂС‚С‹ РґРІСѓРјСЏ РїР°Р»СЊС†Р°РјРё Рё РІС‹Р·С‹РІР°С‚СЊ РіРѕР»РѕСЃРѕРІРѕРіРѕ РїРѕРјРѕС‰РЅРёРєР° РєРЅРѕРїРєРѕР№ РЅР° СЂСѓР»Рµ. РЈР»СѓС‡С€РёР»Рё РїРѕРґРєР»СЋС‡РµРЅРёРµ Рё РЅР°СЃС‚СЂРѕР№РєСѓ Р·РІРѕРЅРєРѕРІ РїРѕ Bluetooth. Р”РѕР±Р°РІРёР»Рё РєР°Р»РёР±СЂРѕРІРєСѓ РєР°СЃР°РЅРёР№ Рё РЅРѕРІС‹Рµ СЃС‚РёР»Рё СЌРєСЂР°РЅР° Р°РІС‚РѕРјРѕР±РёР»СЏ.'
+          const whatsNew = 'Обновили главный экран и настройки, добавили поиск и новые языки. На совместимых магнитолах можно менять масштаб карты двумя пальцами и вызывать голосового помощника кнопкой на руле. Улучшили подключение и настройку звонков по Bluetooth. Добавили калибровку касаний и новые стили экрана автомобиля.'
           const base = '/v1/application/app.ft.rustore/version'
           const headers = {}
           async function api(path, data) {
@@ -75,7 +75,7 @@ jobs:
             console.log(path, res.status, result?.code === 'OK' ? 'OK' : 'failed')
             if (!res.ok || result?.code !== 'OK') {
               if (path === '/auth') {
-                const reason = String(result?.message ?? '').replace(/[^a-zA-ZР°-СЏРђ-РЇС‘РЃ ]/g,' ').replace(/[a-zA-Z]{16,}/g,'').slice(0,110)
+                const reason = String(result?.message ?? '').replace(/[^a-zA-Zа-яА-ЯёЁ ]/g,' ').replace(/[a-zA-Z]{16,}/g,'').slice(0,110)
                 console.log('Auth error:', reason, res.headers.get('content-type'))
               } else console.log('RuStore:', String(result?.message).slice(0,350))
               throw Error('RuStore request failed')
