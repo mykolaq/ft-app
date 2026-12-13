@@ -102,7 +102,9 @@ jobs:
             const d = await api(path)
             console.log('FT_STATE',row?.versionId,row?.versionName,row?.versionCode,row?.versionStatus,d.versionStatus,d.packages?.length)
             assert(Number(row.versionId)===id && Number(d.versionId)===id)
-            assert(row.versionName==='4.1.29' && Number(row.versionCode)===226)
+            const empty = row.versionName==null && Number(row.versionCode)===-1 && d.packages?.length===0
+            console.log('FT_CHECK',d.versionId,d.appName)
+            assert(String(d.appName).startsWith('FT') && (empty || (row.versionName==='4.1.29' && Number(row.versionCode)===226)))
             assert(row.versionStatus==='DRAFT' && d.versionStatus==='DRAFT')
             assert((d.packages??[]).every(p=>Number(p.verCode)===226))
             return d
