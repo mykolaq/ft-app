@@ -1,0 +1,119 @@
+name: Update description RuStore FT 4.1.29
+on:
+  push:
+    branches: [codex/rustore-description-226]
+    paths: [.github/workflows/rustore-description-226.yml]
+concurrency: rustore-ft
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'mykolaq/ft-app' && github.actor == 'mykolaq'
+    runs-on: ubuntu-latest
+    environment: rustore
+    timeout-minutes: 8
+    steps:
+      - name: Update description
+        env:
+          RUSTORE_KEY_ID: ${{ secrets.RUSTORE_KEY_ID }}
+          RUSTORE_PRIVATE_KEY: ${{ secrets.RUSTORE_PRIVATE_KEY }}
+        run: |
+          # https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt
+          cat > rustore.pem <<'PEM'
+          -----BEGIN CERTIFICATE-----
+          MIIFwjCCA6qgAwIBAgICEAAwDQYJKoZIhvcNAQELBQAwcDELMAkGA1UEBhMCUlUx
+          PzA9BgNVBAoMNlRoZSBNaW5pc3RyeSBvZiBEaWdpdGFsIERldmVsb3BtZW50IGFu
+          ZCBDb21tdW5pY2F0aW9uczEgMB4GA1UEAwwXUnVzc2lhbiBUcnVzdGVkIFJvb3Qg
+          Q0EwHhcNMjIwMzAxMjEwNDE1WhcNMzIwMjI3MjEwNDE1WjBwMQswCQYDVQQGEwJS
+          VTE/MD0GA1UECgw2VGhlIE1pbmlzdHJ5IG9mIERpZ2l0YWwgRGV2ZWxvcG1lbnQg
+          YW5kIENvbW11bmljYXRpb25zMSAwHgYDVQQDDBdSdXNzaWFuIFRydXN0ZWQgUm9v
+          dCBDQTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAMfFOZ8pUAL3+r2n
+          qqE0Zp52selXsKGFYoG0GM5bwz1bSFtCt+AZQMhkWQheI3poZAToYJu69pHLKS6Q
+          XBiwBC1cvzYmUYKMYZC7jE5YhEU2bSL0mX7NaMxMDmH2/NwuOVRj8OImVa5s1F4U
+          zn4Kv3PFlDBjjSjXKVY9kmjUBsXQrIHeaqmUIsPIlNWUnimXS0I0abExqkbdrXbX
+          YwCOXhOO2pDUx3ckmJlCMUGacUTnylyQW2VsJIyIGA8V0xzdaeUXg0VZ6ZmNUr5Y
+          Ber/EAOLPb8NYpsAhJe2mXjMB/J9HNsoFMBFJ0lLOT/+dQvjbdRZoOT8eqJpWnVD
+          U+QL/qEZnz57N88OWM3rabJkRNdU/Z7x5SFIM9FrqtN8xewsiBWBI0K6XFuOBOTD
+          4V08o4TzJ8+Ccq5XlCUW2L48pZNCYuBDfBh7FxkB7qDgGDiaftEkZZfApRg2E+M9
+          G8wkNKTPLDc4wH0FDTijhgxR3Y4PiS1HL2Zhw7bD3CbslmEGgfnnZojNkJtcLeBH
+          BLa52/dSwNU4WWLubaYSiAmA9IUMX1/RpfpxOxd4Ykmhz97oFbUaDJFipIggx5sX
+          ePAlkTdWnv+RWBxlJwMQ25oEHmRguNYf4Zr/Rxr9cS93Y+mdXIZaBEE0KS2iLRqa
+          OiWBki9IMQU4phqPOBAaG7A+eP8PAgMBAAGjZjBkMB0GA1UdDgQWBBTh0YHlzlpf
+          BKrS6badZrHF+qwshzAfBgNVHSMEGDAWgBTh0YHlzlpfBKrS6badZrHF+qwshzAS
+          BgNVHRMBAf8ECDAGAQH/AgEEMA4GA1UdDwEB/wQEAwIBhjANBgkqhkiG9w0BAQsF
+          AAOCAgEAALIY1wkilt/urfEVM5vKzr6utOeDWCUczmWX/RX4ljpRdgF+5fAIS4vH
+          tmXkqpSCOVeWUrJV9QvZn6L227ZwuE15cWi8DCDal3Ue90WgAJJZMfTshN4OI8cq
+          W9E4EG9wglbEtMnObHlms8F3CHmrw3k6KmUkWGoa+/ENmcVl68u/cMRl1JbW2bM+
+          /3A+SAg2c6iPDlehczKx2oa95QW0SkPPWGuNA/CE8CpyANIhu9XFrj3RQ3EqeRcS
+          AQQod1RNuHpfETLU/A2gMmvn/w/sx7TB3W5BPs6rprOA37tutPq9u6FTZOcG1Oqj
+          C/B7yTqgI7rbyvox7DEXoX7rIiEqyNNUguTk/u3SZ4VXE2kmxdmSh3TQvybfbnXV
+          4JbCZVaqiZraqc7oZMnRoWrXRG3ztbnbes/9qhRGI7PqXqeKJBztxRTEVj8ONs1d
+          WN5szTwaPIvhkhO3CO5ErU2rVdUr89wKpNXbBODFKRtgxUT70YpmJ46VVaqdAhOZ
+          D9EUUn4YaeLaS8AjSF/h7UkjOibNc4qVDiPP+rkehFWM66PVnP1Msh93tc+taIfC
+          EYVMxjh8zNbFuoc7fzvvrFILLe7ifvEIUqSVIC/AzplM/Jxw7buXFeGP1qVCBEHq
+          391d/9RAfaZ12zkwFsl+IKwE/OZxW8AHa9i1p4GO0YSNuczzEm4=
+          -----END CERTIFICATE-----
+          PEM
+          openssl x509 -in rustore.pem -outform DER | sha256sum | grep -q '^d26d2d0231b7c39f92cc738512ba54103519e4405d68b5bd703e9788ca8ecf31 '
+          NODE_EXTRA_CA_CERTS="$PWD/rustore.pem" node --input-type=module <<'JS'
+          import { sign } from 'node:crypto'
+          import { readFileSync } from 'node:fs'
+          import assert from 'node:assert/strict'
+          const whatsNew = 'Обновили главный экран и настройки, добавили поиск и новые языки. На совместимых магнитолах можно менять масштаб карты двумя пальцами и вызывать голосового помощника кнопкой на руле. Улучшили подключение и настройку звонков по Bluetooth. Добавили калибровку касаний и новые стили экрана автомобиля.'
+          const base = '/v1/application/app.ft.rustore/version'
+          const headers = {}
+          async function api(path, data) {
+            const multipart = data instanceof FormData
+            const res = await fetch('https://public-api-m.rustore.ru/public' + path, {
+              method: data === undefined ? 'GET' : path === '/auth' ? 'POST' : 'PATCH',
+              redirect: 'error',
+              headers: multipart ? headers : {...headers, 'Content-Type': 'application/json'},
+              body: multipart ? data : JSON.stringify(data),
+              signal: AbortSignal.timeout(150000)
+            })
+            const result = await res.json().catch(() => null)
+            console.log(path, res.status, result?.code === 'OK' ? 'OK' : 'failed')
+            if (!res.ok || result?.code !== 'OK') {
+              if (path === '/auth') {
+                const reason = String(result?.message ?? '').replace(/[^a-zA-Zа-яА-ЯёЁ ]/g,' ').replace(/[a-zA-Z]{16,}/g,'').slice(0,110)
+                console.log('Auth error:', reason, res.headers.get('content-type'))
+              } else console.log('RuStore:', String(result?.message).slice(0,350))
+              throw Error('RuStore request failed')
+            }
+            return result.body ?? result.content
+          }
+          const keyId = process.env.RUSTORE_KEY_ID.trim().replace(/^["']|["']$/g, '').trim()
+          if (!/^\d+$/.test(keyId)) throw Error('RUSTORE_KEY_ID must contain only the numeric key ID')
+          const key = process.env.RUSTORE_PRIVATE_KEY.trim()
+          const clock = await fetch('https://public-api-m.rustore.ru/public/auth/', {method:'HEAD', redirect:'error'})
+          const serverTime = Date.parse(clock.headers.get('date'))
+          const now = Number.isFinite(serverTime) ? serverTime : Date.now()
+          console.log('Clock offset seconds:', Math.round((now - Date.now())/1000))
+          const timestamp = new Date(now + 10800000).toISOString().replace('Z','+03:00')
+          const signature = sign('RSA-SHA512', Buffer.from(keyId + timestamp),
+            key.startsWith('-----') ? key : {key: Buffer.from(key,'base64'), format:'der', type:'pkcs8'}).toString('base64')
+          headers['Public-Token'] = (await api('/auth', {keyId, timestamp, signature})).jwe
+          assert(headers['Public-Token'])
+          const versions = async query => (await api(base + '?' + query)).content
+          const id = 2065024169
+          const path = base.replace('/v1/', '/v2/') + '/' + id
+          const inspect = async () => {
+            const [row] = await versions('ids=' + id)
+            const d = await api(path)
+            console.log('FT_STATE',row?.versionId,row?.versionName,row?.versionCode,row?.versionStatus,d.versionStatus,d.packages?.length)
+            assert(Number(row.versionId)===id && Number(d.versionId)===id)
+            assert(row.versionName==='4.1.29' && Number(row.versionCode)===226)
+            assert(row.versionStatus==='DRAFT' && d.versionStatus==='DRAFT')
+            assert((d.packages??[]).every(p=>Number(p.verCode)===226))
+            return d
+          }
+          const before = await inspect()
+          const patch = {shortDescription:"Android Auto, навигация и музыка на экране авто с CarLife или ICCOA Carlink",fullDescription:"В автомобиле есть Baidu CarLife или ICCOA Carlink, но нет привычного Android Auto? FT поможет вывести навигацию, музыку и приложения Android-смартфона на штатный экран автомобиля. На совместимых системах для этого не нужно менять магнитолу, перепрошивать её или покупать адаптер.\n\nFT создан автомобилистами для автомобилистов. Все функции FT бесплатны. Без рекламы, подписок и обязательной регистрации.\n\nПОДОЙДЁТ ЛИ FT ДЛЯ ВАШЕГО АВТОМОБИЛЯ\n\nОткройте меню подключения смартфона на экране автомобиля. Найдите Baidu CarLife, CarLife или ICCOA Carlink. Если видите только надпись Carlink, уточните в инструкции к магнитоле, поддерживает ли она ICCOA.\n\nПримеры для автомобилей китайского рынка\n• Toyota RAV4 XA50 — Baidu CarLife.\n• Toyota RAV4 XA60 — ICCOA Carlink.\n• Jetta и другие автомобили с поддержкой этих протоколов.\n\nДаже у одной модели возможности зависят от комплектации и прошивки магнитолы. Важнее всего проверить меню именно вашей машины.\n\nANDROID AUTO\n\n• Используйте карты, слушайте музыку и управляйте воспроизведением на большом экране.\n• Приближайте карту двумя пальцами, если магнитола передаёт оба касания.\n• Вызывайте голосового помощника кнопкой на руле.\n• Используйте штатный микрофон, следите за подсказками навигации на приборной панели или проекционном дисплее, если автомобиль это поддерживает.\n• Выберите режим «Только Android Auto», чтобы сразу открывать привычный интерфейс.\n\nПРИЛОЖЕНИЯ ТЕЛЕФОНА НА ЭКРАНЕ АВТОМОБИЛЯ\n\nОткройте Яндекс Навигатор, Яндекс Карты или 2ГИС во весь экран. Или разместите навигатор слева, а музыкальный плеер справа. Можно менять окна местами, регулировать их размер и дублировать экран смартфона.\n\nДля запуска приложений на отдельных виртуальных экранах, в том числе двух приложений при выключенном экране телефона, потребуется однократная настройка через Shizuku или отладку по USB либо Wi-Fi.\n\nРАБОЧИЙ СТОЛ FT\n\n• Настройте фон, цвета и быстрый доступ к любимым приложениям.\n• Добавьте виджеты погоды, скорости, времени, заряда телефона и календаря.\n• Включите автоматическую смену дневной и ночной темы на закате и рассвете.\n• Используйте встроенный плеер и браузер.\n• Поделитесь оформлением с помощью кода или QR-кода.\n\nКАК ПОДКЛЮЧИТЬСЯ\n\nBaidu CarLife — через точку доступа телефона, Wi-Fi Direct с Bluetooth или USB-кабель.\n\nICCOA Carlink — через Bluetooth и Wi-Fi автомобиля. FT поможет найти машину поблизости и запомнит её для повторного подключения.\n\nНАСТРОЙКА ПОД ВАШ АВТОМОБИЛЬ\n\n• Включите автозапуск FT при подключении к Bluetooth автомобиля.\n• Настройте вывод звука и переподключение Bluetooth для звонков.\n• Если касания не попадают по кнопкам, откалибруйте экран и поделитесь калибровкой с другими владельцами.\n• Подберите разрешение, качество изображения и частоту кадров.\n• Назначьте действия кнопкам на руле.\n• Сохраните отдельный профиль для каждой машины в разделе «Мои авто». Настройки можно перенести на другой смартфон с помощью резервной копии.\n\nКОНФИДЕНЦИАЛЬНОСТЬ И РАЗРЕШЕНИЯ\n\nFT работает без root-прав и скрытой аналитики. Телефон подключается напрямую к автомобилю. Профили хранятся на смартфоне. Для виджета погоды используются округлённые координаты. Отправку диагностического отчёта выбираете вы.\n\nДля управления касаниями и автозапуска Android Auto можно включить службы специальных возможностей «FT — касания в автомобиле» и «FT — сервер Android Auto». В приложении есть пошаговые инструкции.\n\nFT — независимый проект с открытым исходным кодом. Он не связан с Google, Baidu, Huawei, Toyota или другими производителями. Товарные знаки принадлежат их владельцам.\n\nИсходный код проекта — https://github.com/OneAboveAll1964/ft-app\n\nДоступность функций зависит от смартфона, версии Android и магнитолы. Поддержка ICCOA Carlink экспериментальная. Настраивайте FT и смотрите видео только на стоянке."}
+          assert(patch.shortDescription.length<=80 && patch.fullDescription.length<=4000)
+          if (Object.keys(patch).some(k=>before[k]!==patch[k])) await api(path,patch)
+          const after = await inspect()
+          for (const k of Object.keys(patch)) assert(after[k]===patch[k],k)
+          const unchanged = d => JSON.stringify([d.appName,d.whatsNew,d.publishType,d.partialValue,d.packages?.map(p=>p.apkUid),d.fileUids?.map(f=>f.fileUid).sort()])
+          assert(unchanged(before)===unchanged(after))
+          console.log('FT_VERIFIED',after.shortDescription.length,after.fullDescription.length,after.fileUids?.length)
+          JS
