@@ -98,7 +98,7 @@ jobs:
           for(const id of [2065024169,2065021958]) {
           const [row] = await versions('ids=' + id)
           const data = await api(base.replace('/v1/', '/v2/') + '/' + id)
-          console.log('FT_ROW',row?.versionId,row?.versionName,row?.versionCode,row?.versionStatus)
+          console.log('FT_STATUS',row?.versionId,row?.versionName,row?.versionCode,row?.versionStatus,data.publishType,data.packages?.length)
           console.log('FT_DATA',data.versionName,data.versionCode,data.versionStatus,data.packages?.length)
           for(const p of data.packages ?? []) console.log('FT_APK',p.fileName,p.verName,p.verCode,p.isMainApk)
           console.log('FT_FILES',id, data.fileUids?.map(f=>f.type).join(','),Object.keys(data).filter(k=>/apk|package|version|file/i.test(k)).join(','))
