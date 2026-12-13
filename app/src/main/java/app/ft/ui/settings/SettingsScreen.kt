@@ -107,6 +107,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import app.ft.R
+import app.ft.ui.components.DisclosureArrow
+import app.ft.ui.components.disclosure
 
 /** Top-level destinations in the Settings navigation hierarchy. */
 enum class SettingsPage(@StringRes val title: Int, @StringRes val about: Int, val showsProfile: Boolean = false, private val carLifeOnly: Boolean = false) {
@@ -194,7 +196,7 @@ fun SettingsScreen(pad: PaddingValues, page: SettingsPage?, vehicleScope: Boolea
                         FilterChip(selected = !byCar, onClick = { onScope(false) },
                             label = { Text(stringResource(R.string.settings_general)) })
                     }
-                    Text(if (byCar) stringResource(R.string.ui_current, vehicle!!.displayName()) else stringResource(R.string.ui_all),
+                    Text(if (byCar) stringResource(R.string.ui_current, vehicle.displayName()) else stringResource(R.string.ui_all),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 val sections = listOf(
@@ -297,8 +299,10 @@ fun SettingsScreen(pad: PaddingValues, page: SettingsPage?, vehicleScope: Boolea
 }
 
 @Composable
-private fun PageButton(page: SettingsPage, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun PageButton(page: SettingsPage, expanded: Boolean? = null, onClick: () -> Unit) {
+    val action = if (expanded == null) Modifier.clickable(role = Role.Button, onClick = onClick)
+        else Modifier.disclosure(expanded, onClick)
+    Row(Modifier.fillMaxWidth().then(action).padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
             Icon(page.icon(), contentDescription = null, modifier = Modifier.padding(8.dp).size(20.dp))
         }
@@ -306,7 +310,8 @@ private fun PageButton(page: SettingsPage, onClick: () -> Unit) {
             Text(stringResource(page.title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(page.about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (expanded != null) DisclosureArrow(expanded)
+        else Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -429,8 +434,10 @@ private fun PageContent(page: SettingsPage) {
             if (protocol == CarProtocol.ICCOA) VoiceAssistantSetting(p)
             else {
                 var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-                TextButton(onClick = { expanded = !expanded }) {
-                    Text(stringResource(R.string.settings_advanced_title) + if (expanded) "  −" else "  +")
+                Row(Modifier.fillMaxWidth().disclosure(expanded) { expanded = !expanded }.padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.settings_advanced_title), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    DisclosureArrow(expanded)
                 }
                 var showPorts by remember { mutableStateOf(false) }
                 if (!expanded) return
@@ -454,7 +461,7 @@ private fun PageContent(page: SettingsPage) {
                     presets = JoinWatch.POLL_SECONDS,
                     range = JoinWatch.POLL_RANGE
                 ) { p.carJoinPollSeconds = it }
-                PageButton(SettingsPage.PORTS) { showPorts = !showPorts }
+                PageButton(SettingsPage.PORTS, expanded = showPorts) { showPorts = !showPorts }
                 if (showPorts) PageContent(SettingsPage.PORTS)
                 BoolSetting(stringResource(R.string.car_p2p_auto_role), p.carP2pAutoRole,
                     detail = stringResource(R.string.car_p2p_auto_role_about)) { p.carP2pAutoRole = it }

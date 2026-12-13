@@ -22,7 +22,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -55,9 +54,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -72,12 +68,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -89,7 +83,6 @@ import app.ft.FTTouchService
 import app.ft.aa.AaInstaller
 import app.ft.aa.AaHeadUnitService
 import app.ft.ui.components.SystemReportHelp
-import app.ft.ui.components.FitText
 import app.ft.ui.components.Stepper
 import app.ft.ui.components.StepState
 import app.ft.ui.components.StepMark
@@ -114,6 +107,9 @@ import app.ft.carlife.CarLifeSession
 import app.ft.carlife.CarState
 import androidx.compose.ui.res.stringResource
 import app.ft.R
+import app.ft.ui.components.DisclosureArrow
+import app.ft.ui.components.disclosure
+import app.ft.ui.components.ChoiceStrip
 
 /**
  * Summarized connection status for [StatusCard], where [level] drives the card's color semantics:
@@ -251,6 +247,21 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
         if (car.running) CarConnection.startAuto(context)
     }
 
+    val hotspot = !iccoa && !direct && !cable
+    val setup = if (!hotspot) null else remember(context, prefs, resumed, connected) {
+        val companion = CarBluetoothCompanion.create(context)
+        val address = prefs.carLifeHotspotBluetoothAddress
+        val saved = prefs.carLifeVehicleAddress
+        when {
+            companion == null -> null
+            !prefs.carBtReconnect -> R.string.hotspot_calls_setup
+            address.isBlank() -> R.string.car_bt_companion_about
+            saved.isNotBlank() && !saved.equals(address, ignoreCase = true) -> R.string.car_bt_companion_mismatch
+            runCatching { companion.association(address) }.getOrNull() == null -> R.string.car_bt_companion_about
+            else -> null
+        }
+    }
+
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 12.dp, bottom = pad.calculateBottomPadding() + 24.dp),
@@ -325,17 +336,11 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
                     Spacer(Modifier.height(12.dp))
                     IccoaConnectionControls(iccoaState, checkNotNull(iccoaActions), wifiEnabled = radios.wifi)
                 } else {
-                    key(LocalLayoutDirection.current) {
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                            listOf(0 to stringResource(R.string.mode_hotspot), 1 to stringResource(R.string.mode_direct), 2 to stringResource(R.string.mode_usb)).forEachIndexed { i, (value, label) ->
-                                SegmentedButton(
-                                    selected = linkMode == value,
-                                    onClick = { pickMode(value) },
-                                    shape = SegmentedButtonDefaults.itemShape(i, 3)
-                                ) { FitText(label, maxLines = 2, align = TextAlign.Center) }
-                            }
-                        }
-                    }
+                    ChoiceStrip(
+                        labels = listOf(stringResource(R.string.mode_hotspot), stringResource(R.string.mode_direct), stringResource(R.string.mode_usb)),
+                        selectedIndex = linkMode,
+                        onSelect = ::pickMode
+                    )
                     if (!connected) Text(
                         stringResource(when {
                             cable -> R.string.mode_usb_help
@@ -405,36 +410,21 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             iccoaDevices(iccoaState, iccoaShowAll, radios.wifi) { iccoaShowAll = !iccoaShowAll }
         }
 
-        if (!iccoa && !direct && !cable) item(key = "hotspot-calls") {
-            val setup = remember(context, prefs, resumed, connected) {
-                val companion = CarBluetoothCompanion.create(context)
-                val address = prefs.carLifeHotspotBluetoothAddress
-                val saved = prefs.carLifeVehicleAddress
-                when {
-                    companion == null -> null
-                    !prefs.carBtReconnect -> R.string.hotspot_calls_setup
-                    address.isBlank() -> R.string.car_bt_companion_about
-                    saved.isNotBlank() && !saved.equals(address, ignoreCase = true) -> R.string.car_bt_companion_mismatch
-                    runCatching { companion.association(address) }.getOrNull() == null -> R.string.car_bt_companion_about
-                    else -> null
-                }
-            }
-            if (connected || setup != null) {
-                Section(stringResource(R.string.bluetooth_calls_title), expandedByDefault = on || connected) {
-                    val setupHelp: @Composable () -> Unit = {
-                        if (setup != null) {
-                            val hint = if (setup == R.string.hotspot_calls_setup) {
-                                stringResource(setup, stringResource(R.string.car_bt_reconnect), stringResource(R.string.car_bt_companion_bind))
-                            } else stringResource(setup)
-                            Text(hint, style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = onOpenCallSettings) {
-                                Text(stringResource(R.string.setup_calls))
-                            }
+        if (hotspot && (connected || setup != null)) item(key = "hotspot-calls") {
+            Section(stringResource(R.string.bluetooth_calls_title), expandedByDefault = on || connected) {
+                val setupHelp: @Composable () -> Unit = {
+                    if (setup != null) {
+                        val hint = if (setup == R.string.hotspot_calls_setup) {
+                            stringResource(setup, stringResource(R.string.car_bt_reconnect), stringResource(R.string.car_bt_companion_bind))
+                        } else stringResource(setup)
+                        Text(hint, style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = onOpenCallSettings) {
+                            Text(stringResource(R.string.setup_calls))
                         }
                     }
-                    if (connected) BluetoothCallsSetting(compact = true, setupHelp = setupHelp)
-                    else setupHelp()
                 }
+                if (connected) BluetoothCallsSetting(compact = true, setupHelp = setupHelp)
+                else setupHelp()
             }
         }
 
@@ -729,7 +719,7 @@ private fun Section(
     val open = expanded ?: localOpen
     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = app.ft.ui.theme.sectionCardColor())) {
         Row(
-            Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) {
+            Modifier.fillMaxWidth().disclosure(open) {
                 if (onExpand != null) onExpand(!open) else localOpen = !open
             }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -739,7 +729,7 @@ private fun Section(
                 if (!open && summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(if (open) "−" else "+", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            DisclosureArrow(open)
         }
         if (open) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), content = content)
     }

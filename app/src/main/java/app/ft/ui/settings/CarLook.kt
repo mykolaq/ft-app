@@ -40,9 +40,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -52,7 +49,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -82,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import app.ft.FTApp
 import app.ft.R
+import app.ft.ui.components.ChoiceStrip
 import app.ft.core.CarInfo
 import app.ft.ui.car.AppCatalog
 import app.ft.ui.car.CarIcons
@@ -168,18 +165,11 @@ fun CarPreviewHeader(preview: CarPreviewState, pinned: Boolean) {
         }
         if (style.dayNight) {
             val modes = listOf(R.string.look_preview_day to CarIcons.Sunny, R.string.look_preview_night to CarIcons.Moon)
-            key(LocalLayoutDirection.current) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { i, (label, icon) ->
-                        SegmentedButton(
-                            selected = preview.night == (i == 1),
-                            onClick = { preview.night = i == 1 },
-                            shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                            icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                        ) { Text(stringResource(label), maxLines = 1) }
-                    }
-                }
-            }
+            ChoiceStrip(
+                labels = modes.map { stringResource(it.first) },
+                selectedIndex = if (preview.night) 1 else 0,
+                icons = modes.map { it.second }
+            ) { preview.night = it == 1 }
         }
     }
 }
