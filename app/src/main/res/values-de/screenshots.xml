@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">Screenshot des Autobildschirms</string>
+    <string name="shot_preview">FT-Startbildschirm ansehen</string>
+    <string name="shot_now">Jetzt</string>
+    <string name="shot_seconds">In %1$d s</string>
+    <string name="shot_saved">PNG in Pictures/FT gespeichert</string>
+    <string name="shot_failed">Screenshot konnte nicht gespeichert werden</string>
+    <string name="shot_save">PNG speichern</string>
+    <string name="shot_attach">Screenshot des Autobildschirms hinzufügen?</string>
+    <string name="shot_privacy">Die ZIP-Datei enthält dann einen neuen Screenshot. Adressen, Routen oder Nachrichten können sichtbar sein.</string>
+    <string name="shot_without">Ohne Screenshot</string>
+    <string name="shot_with">Screenshot hinzufügen</string>
+</resources>

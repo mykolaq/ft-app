@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">لقطة لشاشة السيارة</string>
+    <string name="shot_preview">معاينة شاشة FT الرئيسية</string>
+    <string name="shot_now">الآن</string>
+    <string name="shot_seconds">بعد %1$d ث</string>
+    <string name="shot_saved">تم حفظ صورة PNG في Pictures/FT</string>
+    <string name="shot_failed">تعذّر حفظ لقطة الشاشة</string>
+    <string name="shot_save">حفظ PNG</string>
+    <string name="shot_attach">هل تريد إرفاق لقطة لشاشة السيارة؟</string>
+    <string name="shot_privacy">سيحتوي ملف ZIP على لقطة جديدة قد تظهر فيها عناوين أو مسارات أو رسائل.</string>
+    <string name="shot_without">بدون لقطة</string>
+    <string name="shot_with">إرفاق لقطة</string>
+</resources>

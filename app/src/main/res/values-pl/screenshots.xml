@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">Zrzut ekranu samochodu</string>
+    <string name="shot_preview">Podgląd pulpitu FT</string>
+    <string name="shot_now">Teraz</string>
+    <string name="shot_seconds">Za %1$d s</string>
+    <string name="shot_saved">Zapisano plik PNG w Pictures/FT</string>
+    <string name="shot_failed">Nie udało się zapisać zrzutu ekranu</string>
+    <string name="shot_save">Zapisz PNG</string>
+    <string name="shot_attach">Dołączyć zrzut ekranu samochodu?</string>
+    <string name="shot_privacy">Archiwum ZIP będzie zawierać nowy zrzut ekranu. Mogą być na nim widoczne adresy, trasy lub wiadomości.</string>
+    <string name="shot_without">Bez zrzutu</string>
+    <string name="shot_with">Dołącz zrzut</string>
+</resources>

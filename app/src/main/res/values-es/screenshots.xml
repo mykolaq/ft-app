@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">Captura de la pantalla del coche</string>
+    <string name="shot_preview">Vista previa del inicio de FT</string>
+    <string name="shot_now">Ahora</string>
+    <string name="shot_seconds">En %1$d s</string>
+    <string name="shot_saved">PNG guardado en Pictures/FT</string>
+    <string name="shot_failed">No se pudo guardar la captura</string>
+    <string name="shot_save">Guardar PNG</string>
+    <string name="shot_attach">¿Adjuntar una captura de la pantalla del coche?</string>
+    <string name="shot_privacy">El ZIP incluirá una nueva captura. Puede mostrar direcciones, rutas o mensajes.</string>
+    <string name="shot_without">Sin captura</string>
+    <string name="shot_with">Adjuntar captura</string>
+</resources>

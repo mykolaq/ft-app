@@ -1657,10 +1657,12 @@ class CarLifeService : Service() {
         // exchange may confirm it, never a later unrelated caller.
         val candidate = vehicleCandidates[found.connectedBluetoothAddress.uppercase(java.util.Locale.ROOT)] ?: return
         val prefs = this.prefs
+        val frequency = found.connectedFrequencyMhz
         if (candidate.address.equals(prefs.carLifeVehicleAddress, true) &&
-            found.connectedPeerAddress.equals(prefs.carLifeWifiAddress, true)) return
-        if (prefs.confirmCarLifeVehicle(candidate.address, candidate.name, found.connectedPeerAddress, candidate.revision)) {
-            DiagLog.i(tag, "Confirmed CarLife vehicle identity | name='${candidate.name}' btAddress=${candidate.address} wifiAddress=${found.connectedPeerAddress} revision=${candidate.revision}")
+            found.connectedPeerAddress.equals(prefs.carLifeWifiAddress, true) &&
+            (frequency !in 2400..7125 || frequency == prefs.carLifeFrequencyMhz)) return
+        if (prefs.confirmCarLifeVehicle(candidate.address, candidate.name, found.connectedPeerAddress, candidate.revision, frequency)) {
+            DiagLog.i(tag, "Confirmed CarLife vehicle identity | name='${candidate.name}' btAddress=${candidate.address} wifiAddress=${found.connectedPeerAddress} freqMhz=$frequency revision=${candidate.revision}")
         }
     }
 

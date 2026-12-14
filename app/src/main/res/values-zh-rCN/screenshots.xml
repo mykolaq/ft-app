@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">车机截屏</string>
+    <string name="shot_preview">FT 桌面预览</string>
+    <string name="shot_now">立即截屏</string>
+    <string name="shot_seconds">%1$d 秒后</string>
+    <string name="shot_saved">PNG 已保存至 Pictures/FT</string>
+    <string name="shot_failed">无法保存截屏</string>
+    <string name="shot_save">保存 PNG</string>
+    <string name="shot_attach">附上车机截屏？</string>
+    <string name="shot_privacy">ZIP 文件将包含一张新截屏，其中可能显示地址、路线或消息。</string>
+    <string name="shot_without">不附截屏</string>
+    <string name="shot_with">附上截屏</string>
+</resources>

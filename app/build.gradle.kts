@@ -63,8 +63,8 @@ android {
         applicationId = "app.ft"
         minSdk = 29
         targetSdk = 36
-        versionCode = 226
-        versionName = "4.1.29"
+        versionCode = 227
+        versionName = "4.1.30"
     }
 
     signingConfigs {

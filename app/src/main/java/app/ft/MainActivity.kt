@@ -325,6 +325,11 @@ private fun FTRootContent(onOpenAccessibility: () -> Unit, onOpenOverlay: () -> 
     var settingsOrigin by rememberSaveable { mutableStateOf(Screen.SETTINGS) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var homeMenu by rememberSaveable { mutableStateOf(false) }
+    val projection by app.ft.projection.CarSnapshots.source.collectAsState()
+    var shot by remember(projection) { mutableStateOf(false) }
+    var preview by remember { mutableStateOf(false) }
+    if (shot) projection?.let { app.ft.ui.components.CarShotDialog(it) { shot = false } }
+    if (preview) app.ft.ui.components.LauncherShotDialog { preview = false }
     var carPage by rememberSaveable { mutableStateOf<String?>(null) }
     val profiles by FTApp.instance.cars.state.collectAsState()
     val screenStates = rememberSaveableStateHolder()
@@ -434,6 +439,14 @@ private fun FTRootContent(onOpenAccessibility: () -> Unit, onOpenOverlay: () -> 
                                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.home_more_actions))
                                 }
                                 DropdownMenu(expanded = homeMenu, onDismissRequest = { homeMenu = false }) {
+                                    if (projection != null) DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.shot_live)) },
+                                        onClick = { homeMenu = false; shot = true }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.shot_preview)) },
+                                        onClick = { homeMenu = false; preview = true }
+                                    )
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.app_exit)) },
                                         onClick = {

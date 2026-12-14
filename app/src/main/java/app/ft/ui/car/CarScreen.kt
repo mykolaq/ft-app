@@ -1252,7 +1252,7 @@ private fun AppCell(app: AppCatalog.App, px: Int, onApp: (String) -> Boolean, on
 
 /** Non-interactive preview of [CarStyle] rendered inside the phone customization settings UI. */
 @Composable
-fun CarPreview(style: CarStyle, modifier: Modifier = Modifier, pill: Boolean = false) {
+fun CarPreview(style: CarStyle, modifier: Modifier = Modifier, pill: Boolean = false, rounded: Boolean = true) {
     val state by CarControls.state.collectAsState()
     CarTheme(style.accentColor) {
         CompositionLocalProvider(
@@ -1261,7 +1261,7 @@ fun CarPreview(style: CarStyle, modifier: Modifier = Modifier, pill: Boolean = f
             LocalCarGlass provides style.glass,
             LocalPillRow provides pillRowInset(style.corner, PILL_SPACE - 28.dp)
         ) {
-            Box(modifier.clip(RoundedCornerShape(16.dp))) {
+            Box(if (rounded) modifier.clip(RoundedCornerShape(16.dp)) else modifier) {
                 CarBackground(style)
                 when (style.layout) {
                     CarLayout.CLASSIC -> Launcher(state, style, preview = true)

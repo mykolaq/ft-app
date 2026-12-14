@@ -171,6 +171,7 @@ class CarDisplay(
                     p = CarPresentation(context, vd.display, content)
                     p.show()
                     presentation = p
+                    gate?.let(CarSnapshots::attach)
                     _active.value = true
                     watch.start()
                     if (gate == null) {
@@ -354,6 +355,7 @@ class CarDisplay(
             runCatching { p?.destroy() }
             runCatching { vd?.release() }
         }
+        gate?.let(CarSnapshots::detach)
         _active.value = false
         runCatching { gate?.stop() }
         gate = null

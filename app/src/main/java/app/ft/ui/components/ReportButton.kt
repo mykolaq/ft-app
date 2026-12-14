@@ -23,6 +23,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
 import app.ft.R
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import app.ft.projection.CarSnapshots
+import app.ft.projection.FrameGate
 
 /**
  * Action icon button that generates a diagnostic ZIP archive via [DiagReport], saves a copy
@@ -33,11 +38,18 @@ fun ReportButton() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    val sendReport: () -> Unit = {
+    var offer by remember { mutableStateOf<FrameGate?>(null) }
+    val sendReport: (FrameGate?) -> Unit = { gate ->
+        offer = null
         busy = true
         scope.launch {
             val app = context.applicationContext
-            val report = withContext(Dispatchers.IO) { runCatching { DiagReport.build(app) }.getOrNull() }
+            val report = withContext(Dispatchers.IO) {
+                runCatching {
+                    val image = gate?.let { CarSnapshots.capture(it) }
+                    try { DiagReport.build(app, image) } finally { image?.recycle() }
+                }.getOrNull()
+            }
             val uri = report?.let { withContext(Dispatchers.IO) { DiagReport.saveToDownloads(app, it) } }
             busy = false
             if (report == null || uri == null) {
@@ -54,7 +66,23 @@ fun ReportButton() {
             runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.report_send)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
     }
-    IconButton(enabled = !busy, onClick = sendReport) {
+    offer?.let { gate ->
+        AlertDialog(
+            onDismissRequest = { offer = null },
+            title = { Text(stringResource(R.string.shot_attach)) },
+            text = { Text(stringResource(R.string.shot_privacy)) },
+            confirmButton = {
+                TextButton(onClick = { sendReport(null) }) { Text(stringResource(R.string.shot_without)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { sendReport(gate) }) { Text(stringResource(R.string.shot_with)) }
+            }
+        )
+    }
+    IconButton(enabled = !busy, onClick = {
+        offer = CarSnapshots.source.value
+        if (offer == null) sendReport(null)
+    }) {
         if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
         else Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.report_cd))
     }

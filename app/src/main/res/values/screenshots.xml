@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">Car screen screenshot</string>
+    <string name="shot_preview">FT launcher preview</string>
+    <string name="shot_now">Now</string>
+    <string name="shot_seconds">In %1$d s</string>
+    <string name="shot_saved">PNG saved to Pictures/FT</string>
+    <string name="shot_failed">Could not save screenshot</string>
+    <string name="shot_save">Save PNG</string>
+    <string name="shot_attach">Include a car screenshot?</string>
+    <string name="shot_privacy">The ZIP will contain a new screenshot. It may show addresses, routes or messages.</string>
+    <string name="shot_without">Without screenshot</string>
+    <string name="shot_with">Include screenshot</string>
+</resources>

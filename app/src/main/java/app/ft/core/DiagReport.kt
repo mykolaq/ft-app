@@ -31,7 +31,7 @@ object DiagReport {
      * Collects diagnostics into a fresh zip archive under `cacheDir/reports`, replacing any prior report.
      * Scrubs stored coordinates and omits system logcat unless `vehicleCoordinateLogging` is enabled.
      */
-    fun build(c: Context): Result {
+    fun build(c: Context, screenshot: android.graphics.Bitmap? = null): Result {
         DiagLog.i("Report", "Building diagnostic report zip")
         DiagLog.flush()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
@@ -48,6 +48,11 @@ object DiagReport {
                 zip.closeEntry()
             }
             put("report.txt", snapshot(c))
+            if (screenshot != null) {
+                zip.putNextEntry(ZipEntry("FT-screen.png"))
+                check(screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, zip))
+                zip.closeEntry()
+            }
             zip.putNextEntry(ZipEntry("ft-log.txt"))
             DiagLog.files().forEach { f ->
                 zip.write("===== ${f.name} (${f.length()} bytes) =====\n".toByteArray())

@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">Знімок екрана автомобіля</string>
+    <string name="shot_preview">Попередній перегляд робочого стола FT</string>
+    <string name="shot_now">Зараз</string>
+    <string name="shot_seconds">Через %1$d с</string>
+    <string name="shot_saved">PNG збережено в Pictures/FT</string>
+    <string name="shot_failed">Не вдалося зберегти знімок</string>
+    <string name="shot_save">Зберегти PNG</string>
+    <string name="shot_attach">Додати знімок екрана автомобіля?</string>
+    <string name="shot_privacy">У ZIP буде новий знімок. На ньому можуть бути видні адреси, маршрут і повідомлення.</string>
+    <string name="shot_without">Без знімка</string>
+    <string name="shot_with">Додати знімок</string>
+</resources>

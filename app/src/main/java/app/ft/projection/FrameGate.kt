@@ -229,6 +229,7 @@ class FrameGate(
             GLES20.glVertexAttribPointer(coord, 2, GLES20.GL_FLOAT, false, 8, uv)
             GLES20.glUniformMatrix4fv(transform, 1, false, matrix, 0)
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+            CarSnapshots.readIfRequested(this, width, height)
             EGLExt.eglPresentationTimeANDROID(display, surface, now)
             check(EGL14.eglSwapBuffers(display, surface)) { "eglSwapBuffers error=${EGL14.eglGetError()}" }
         } catch (t: Throwable) {

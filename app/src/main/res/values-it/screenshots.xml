@@ -1,0 +1,13 @@
+<resources>
+    <string name="shot_live">Schermata dell’auto</string>
+    <string name="shot_preview">Anteprima della schermata iniziale di FT</string>
+    <string name="shot_now">Ora</string>
+    <string name="shot_seconds">Tra %1$d s</string>
+    <string name="shot_saved">PNG salvato in Pictures/FT</string>
+    <string name="shot_failed">Impossibile salvare la schermata</string>
+    <string name="shot_save">Salva PNG</string>
+    <string name="shot_attach">Allegare una schermata dell’auto?</string>
+    <string name="shot_privacy">Il file ZIP includerà una nuova schermata. Potrebbero essere visibili indirizzi, percorsi o messaggi.</string>
+    <string name="shot_without">Senza schermata</string>
+    <string name="shot_with">Allega schermata</string>
+</resources>
