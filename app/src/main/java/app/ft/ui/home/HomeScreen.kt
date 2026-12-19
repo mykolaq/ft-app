@@ -3,6 +3,8 @@ package app.ft.ui.home
 import android.content.ComponentName
 import android.content.Intent
 import app.ft.aa.AaSwitch
+import app.ft.aa.AaStarterAccessibilityService
+import app.ft.ui.components.rememberAaStarterEnabled
 import app.ft.core.DuplicateAppHelper
 import app.ft.ui.play.AccessibilityUse
 import app.ft.ui.play.rememberAccessibilityConsent
@@ -167,7 +169,9 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (runCatching { context.startActivity(detail) }.isFailure) onOpenAccessibility()
     }
-    val starterOn = remember(resumed) { AaSwitch.isStarterServiceEnabled(context) }
+    val starterEnabled = rememberAaStarterEnabled()
+    val starterConnected by AaStarterAccessibilityService.connected.collectAsState()
+    val starterOn = starterEnabled && starterConnected
     val rootGranted = rememberRootGranted()
     val needsStarter = !rootGranted
     val openStarterSettings = rememberAccessibilityConsent(AccessibilityUse.AA_STARTER) {
@@ -440,6 +444,9 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             ) {
                 if (needsStarter && wantsAa && aaInstalled) {
                     Check(stringResource(R.string.check_starter), starterOn, openStarterSettings)
+                    if (starterEnabled && !starterConnected) {
+                        Text(stringResource(R.string.aa_helper_disconnected))
+                    }
                 }
                 Text(stringResource(R.string.ui_optional), style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary)
@@ -449,7 +456,7 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
                 Check(stringResource(R.string.check_touch), touchOn, openTouchSettings)
                 Check(stringResource(R.string.check_overlay), overlayOn, onOpenOverlay)
                 Check(stringResource(R.string.check_background), backgroundOn) { Fixes.open(context, Fixes.background(context)) }
-                if (android.os.Build.VERSION.SDK_INT >= 33 && (!touchOn || (needsStarter && !starterOn))) {
+                if (android.os.Build.VERSION.SDK_INT >= 33 && (!touchOn || (needsStarter && !starterEnabled))) {
                     RestrictedSettingsHelp()
                 }
             }

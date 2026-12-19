@@ -34,6 +34,8 @@ import app.ft.FTTouchService
 import app.ft.MainActivity
 import app.ft.ShareActivity
 import app.ft.aa.AaKeep
+import app.ft.aa.AaStarterAccessibilityService
+import app.ft.aa.AaSwitch
 import app.ft.aa.AaInstaller
 import app.ft.aa.AaTouchViewport
 import app.ft.aa.AaTouchGestureViewport
@@ -84,6 +86,7 @@ import app.ft.aa.AaConnectionPreparation
 import app.ft.core.ConnectionPreparation
 import app.ft.core.Lang
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 
 /**
  * Immutable snapshot of [CarLifeService]'s connection, projection, audio, and UI state.
@@ -703,6 +706,10 @@ class CarLifeService : Service() {
         }
         CarPlayer.onBreak = { reason -> catchUp(reason) }
         CarAudioBus.onBreak = { reason -> catchUp(reason) }
+        CarAudioBus.onTrackChanged = {
+            catchUp("Android Auto track changed")
+            session?.trackChanged()
+        }
         watchHeat()
         MirrorSink.onGone = { surface -> if (mirror.isShowing(surface)) mirror.hide() }
         watchCarBluetoothAudio()
@@ -2039,12 +2046,21 @@ class CarLifeService : Service() {
         aaStartJob?.cancel()
         val reused = AaHeadUnitService.requestVideoFocus(true, "CarLife start")
         aaStartJob = if (reused) null else scope.launch {
+            val waitingForHelper = !Root.granted && !AaStarterAccessibilityService.connected.value &&
+                AaSwitch.isStarterServiceEnabled(this@CarLifeService)
             if (!AaInstaller.serverRunning(prefs.aaSelfPort)) {
                 DiagLog.i(tag, if (Root.granted) "Starting Android Auto head unit server via root" else "Starting Android Auto head unit server via accessibility")
                 AaKeep.switchOn(this@CarLifeService)
             }
             delay(1500)
             askAndroidAutoToConnect()
+            // A killed accessibility service can bind again while the car is already projecting.
+            if (waitingForHelper && !AaHeadUnitService.state.value.connected) {
+                AaStarterAccessibilityService.connected.first { it }
+                if (!AaHeadUnitService.state.value.connected && _state.value.session is CarLifeSession.State.Projecting) {
+                    AaKeep.switchOn(this@CarLifeService)
+                }
+            }
         }
         scope.launch(Dispatchers.Main.immediate) { bluetoothReconnect?.refresh() }
         aaWatch?.cancel()
@@ -3430,6 +3446,7 @@ class CarLifeService : Service() {
         CarPlayer.onTrack = null
         CarPlayer.onBreak = null
         CarAudioBus.onBreak = null
+        CarAudioBus.onTrackChanged = null
         runCatching { getSystemService(PowerManager::class.java)?.removeThermalStatusListener(heatListener) }
         scope.cancel()
         writer?.interrupt()

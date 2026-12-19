@@ -6,6 +6,33 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaStreamTest {
+    @Test fun onlyAStalledStreamIsRestartedOnTrackChange() {
+        val packets = mutableListOf<Int>()
+        var time = 0L
+        var delay = 0L
+        val media = MediaStream({ id, _ ->
+            packets += id
+            if (id == CarLifeProtocol.MEDIA_DATA) time += delay
+        }, { _, _ -> }, { time })
+        media.oldVehicle = false
+        val pcm = ByteArray(4)
+        media.data(pcm)
+        packets.clear()
+        media.trackChanged()
+        delay = 5105
+        media.data(pcm)
+        assertEquals(listOf(CarLifeProtocol.MEDIA_DATA), packets)
+        packets.clear()
+        delay = 0
+        media.data(pcm)
+        media.trackChanged()
+        media.data(pcm)
+        media.trackChanged()
+        media.data(pcm)
+        assertEquals(listOf(CarLifeProtocol.MEDIA_DATA, CarLifeProtocol.MEDIA_STOP, CarLifeProtocol.MEDIA_INIT,
+            CarLifeProtocol.MEDIA_DATA, CarLifeProtocol.MEDIA_DATA), packets)
+    }
+
     private val out = ArrayList<String>()
     private var now = 10_000L
     private val stream = MediaStream(
