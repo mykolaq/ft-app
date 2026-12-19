@@ -143,7 +143,7 @@ private fun AaSwitch.Result.message(): Int = when (this) {
  * @param framed Whether to wrap the content in a rounded card [Surface].
  */
 @Composable
-fun AaStart(serverOn: Boolean?, ownCopy: Boolean, framed: Boolean = true) {
+fun AaStart(serverOn: Boolean?, ownCopy: Boolean, framed: Boolean = true, offerHelper: Boolean = true) {
     val context = LocalContext.current
     var help by remember { mutableStateOf(false) }
     if (ownCopy) {
@@ -167,7 +167,7 @@ fun AaStart(serverOn: Boolean?, ownCopy: Boolean, framed: Boolean = true) {
     val helperEnabled = rememberAaStarterEnabled()
     OptionCard(stringResource(R.string.aa_server_option), active = on, status = stringResource(when (serverOn) { true -> R.string.state_on; false -> R.string.state_off; null -> R.string.state_checking }), framed = framed) {
         Note(stringResource(R.string.aa_server_option_body))
-        if (!on && !root) {
+        if (!on && !root && offerHelper) {
             Note(stringResource(when {
                 helper -> R.string.aa_helper_ready
                 helperEnabled -> R.string.aa_helper_disconnected
@@ -175,7 +175,7 @@ fun AaStart(serverOn: Boolean?, ownCopy: Boolean, framed: Boolean = true) {
             }))
         }
         // Offer the accessibility helper setup if not rooted, or as a fallback when root start failed.
-        if (!on && !helper && (!root || failure != null)) {
+        if (!on && !helper && (!root || failure != null) && offerHelper) {
             FilledTonalButton(
                 onClick = openStarterSettings,
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp)

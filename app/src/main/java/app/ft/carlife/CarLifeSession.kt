@@ -129,7 +129,7 @@ class CarLifeSession(
     private var savedProfile: VideoProfile? = null
     private var videoProfileGeneration = 0
     private val feed = VideoFeed(::videoPacket, ::videoEmpty, framePrefixBytes = CarLifeProtocol.HEAD_STREAM)
-    private val media = MediaStream(::mediaPacket, ::moduleUpdate)
+    private val media = MediaStream(::mediaPacket, ::moduleUpdate, rate = { prefs.carMusicRate })
     private var lastAaArt: ByteArray? = null
     private var lastAaCover: ByteArray? = null
     private val aaMusic: AaMusicRelay = AaMusicRelay(
@@ -155,7 +155,7 @@ class CarLifeSession(
                 DiagLog.i(tag, "Sent instrument cluster navigation $actionLabel to head unit | action=$action($actionLabel) turn=${NavigationRelay.turnCode(info.maneuver)} maneuver=${info.maneuver}")
             }
             if (matched) cmd(CarLifeProtocol.CMD_NAVI_NEXT_TURN_INFO,
-                NavigationRelay.payload(action, info, total, NavigationIcons.png(info.maneuver, info.exit)), quiet = true)
+                NavigationRelay.payload(action, info, total, NavigationIcons.png(info.maneuver, info.exit), newVehicle), quiet = true)
         },
         { active -> moduleUpdate(CarLifeProtocol.MODULE_NAVI, if (active) 1 else 0) },
         dispatch = { task -> Dispatchers.IO.asExecutor().execute { task() } },
@@ -264,6 +264,8 @@ class CarLifeSession(
 
     /** Whether the CarLife media audio channel is currently open on the head unit. */
     val musicOpen: Boolean get() = media.open
+    /** Sample rate the car's music stream was opened at. */
+    val musicRate: Int get() = media.rateHz
 
     private fun mediaPacket(serviceId: Int, payload: ByteArray) {
         val body = if (serviceId == CarLifeProtocol.MEDIA_DATA) crypto.encryptOut(payload) else payload
@@ -399,10 +401,24 @@ class CarLifeSession(
 
     private fun closed(reason: String) {
         DiagLog.w(tag, "CarLife session closed; resetting session and stopping video | transport=${link.name} reason=\"$reason\"")
+        guardClusterNavigation()
         reset()
         onStopVideo?.invoke()
         _state.value = State.Idle
         onClosed?.invoke(reason)
+    }
+
+    private fun guardClusterNavigation() {
+        val before = prefs.aaClusterNavigationDrops
+        val drops = ClusterNavigationGuard.drops(before, navigation.showingSince, navigation.usedOnLink, System.currentTimeMillis())
+        if (drops >= ClusterNavigationGuard.LIMIT) {
+            prefs.aaClusterNavigation = false
+            prefs.aaClusterNavigationDrops = 0
+            DiagLog.w(tag, "Turned off instrument cluster directions for this car; its CarLife dropped the link soon after showing them again | drops=$drops")
+        } else if (drops != before) {
+            prefs.aaClusterNavigationDrops = drops
+            if (drops > before) DiagLog.w(tag, "Head unit dropped the link soon after showing instrument cluster directions | drops=$drops limit=${ClusterNavigationGuard.LIMIT}")
+        }
     }
 
     /** Dispatches an inbound framed message from [channel], decrypting command/control payloads when active. */
@@ -557,8 +573,12 @@ class CarLifeSession(
             }
             CarLifeProtocol.CMD_HU_AUTHEN_REQUEST -> {
                 val random = ProtoReader(c.payload).string(1) ?: ""
-                DiagLog.w(tag, "Head unit sent authentication challenge; replying best-effort | random='$random'")
-                cmd(CarLifeProtocol.CMD_MD_AUTHEN_RESPONSE, ProtoWriter().string(1, random).toByteArray())
+                val answer = if (CarLifeAuth.isV2(random)) {
+                    CarLifeAuth.answer(random, Build.BRAND.orEmpty(), Build.MODEL.orEmpty(), Build.VERSION.SDK_INT.toString())
+                } else null
+                if (answer != null) DiagLog.i(tag, "Head unit sent CarLife 2.0 authentication challenge; answering with its verify code | random='$random' answer=$answer")
+                else DiagLog.w(tag, "Head unit sent authentication challenge; replying best-effort | random='$random'")
+                cmd(CarLifeProtocol.CMD_MD_AUTHEN_RESPONSE, ProtoWriter().string(1, answer ?: random).toByteArray())
             }
             CarLifeProtocol.CMD_HU_AUTHEN_RESULT -> {
                 DiagLog.i(tag, "Received head unit authentication result | passed=${ProtoReader(c.payload).bool(1)}")

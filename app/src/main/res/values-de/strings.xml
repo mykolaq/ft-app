@@ -690,4 +690,8 @@
     <string name="ui_empty">Keine Ergebnisse</string>
     <string name="ui_permissions">FT-Berechtigungen</string>
     <string name="ui_optional">Optional</string>
+    <string name="music_rate">Abtastrate für CarLife</string>
+    <string name="music_rate_about">Probiere eine andere Rate, wenn Musik im Auto zu langsam, zu schnell oder verzerrt klingt. Die meisten Autos nehmen 48 kHz.</string>
+    <string name="music_rate_value">%1$s kHz</string>
+    <string name="link_method">Verbinden über</string>
 </resources>

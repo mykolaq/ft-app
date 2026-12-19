@@ -691,4 +691,8 @@
     <string name="ui_empty">No results</string>
     <string name="ui_permissions">FT permissions</string>
     <string name="ui_optional">Optional</string>
+    <string name="music_rate">CarLife music sample rate</string>
+    <string name="music_rate_about">Try another rate if music plays too slow, too fast or distorted in the car. Most cars take 48 kHz.</string>
+    <string name="music_rate_value">%1$s kHz</string>
+    <string name="link_method">Connect with</string>
 </resources>

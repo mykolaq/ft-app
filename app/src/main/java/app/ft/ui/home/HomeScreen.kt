@@ -1,6 +1,7 @@
 package app.ft.ui.home
 
 import android.content.ComponentName
+import androidx.compose.ui.text.style.TextOverflow
 import android.content.Intent
 import app.ft.aa.AaSwitch
 import app.ft.aa.AaStarterAccessibilityService
@@ -142,11 +143,13 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
     if (systemHelp) SystemReportHelp(onDismiss = { systemHelp = false })
     var autoConnect by remember(prefs) { mutableStateOf(prefs.autoConnect) }
     var wantsAa by remember(prefs) { mutableStateOf(prefs.shouldAutoStartAa) }
+    var aaPrepare by remember(prefs) { mutableStateOf(prefs.aaPrepareBeforeConnect) }
     var aaOnly by remember(prefs) { mutableStateOf(prefs.aaOnly) }
     DisposableEffect(prefs) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null || key == "autoConnect") autoConnect = prefs.autoConnect
             wantsAa = prefs.shouldAutoStartAa
+            aaPrepare = prefs.aaPrepareBeforeConnect
             if (key == null || key == "aaOnly") aaOnly = prefs.aaOnly
         }
         prefs.registerListener(listener)
@@ -180,7 +183,7 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
     val conflictingPackage = remember(resumed) { DuplicateAppHelper.findConflictingPackage(context) }
     val overlayOn = remember(resumed) { Settings.canDrawOverlays(context) }
     val backgroundOn = remember(resumed) { (context.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager)?.isIgnoringBatteryOptimizations(context.packageName) != false }
-    val hasMissingPermissions = !touchOn || (needsStarter && !starterOn) || !overlayOn || !backgroundOn
+    val hasMissingPermissions = !touchOn || !overlayOn || !backgroundOn
     val aaOwnCopy = remember(resumed) { AaInstaller.weInstalledIt(context) }
     val aaInstalled = remember(resumed) { AaInstaller.installed(context) }
 
@@ -241,7 +244,8 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
     }
     val showConnection = !projecting && (!known || on)
     var connectionOpen by rememberSaveable(connectionKey, showConnection) { mutableStateOf(showConnection) }
-    val needsAaSetup = wantsAa && aaInstalled && needsStarter && !starterOn
+    val starterMissing = needsStarter && !starterOn && aaInstalled && !aaOwnCopy
+    val needsAaSetup = (wantsAa || aaPrepare) && starterMissing
     val aaPreparation = if (iccoa) iccoaState.aaPreparation else car.aaPreparation
 
     fun pickMode(value: Int) {
@@ -266,6 +270,62 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
         }
     }
 
+    val aaCard: @Composable () -> Unit = {
+        Section(stringResource(R.string.settings_aa_title), expandedByDefault = needsAaSetup || (aaOnly && !aaInstalled)) {
+            if (starterMissing) {
+                Check(stringResource(R.string.check_starter), false, openStarterSettings)
+                if (starterEnabled) {
+                    Text(stringResource(R.string.aa_helper_disconnected))
+                } else if (android.os.Build.VERSION.SDK_INT >= 33) RestrictedSettingsHelp()
+            }
+            if (!aaInstalled) {
+                Text(
+                    stringResource(R.string.aa_missing_title),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = onOpenAaSetup, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.home_aa_open_settings)) }
+            }
+            if (aaInstalled && !rootGranted) {
+                AaStart(rememberAaServerOn(), aaOwnCopy, offerHelper = !starterMissing)
+                Spacer(Modifier.height(8.dp))
+            }
+            SwitchRow(
+                title = stringResource(R.string.home_aa_only),
+                enabled = aaInstalled || aaOnly,
+                checked = aaOnly,
+                description = stringResource(R.string.home_aa_only_description)
+            ) { enabled ->
+                prefs.aaOnly = enabled
+
+                if (enabled) {
+                    CarPlayer.stop()
+                    CarAssistantPanel.state.value?.let(CarAssistantPanel::dismiss)
+                    if (screenState.waitingForShare && !screenState.shareForSound) CarControls.cancelShareWait()
+                    if (screenState.mirroring) CarControls.stopMirror()
+                    if (projecting && !screenState.aaOverlay) CarControls.startAa()
+                }
+                CarStyles.reload()
+            }
+            if (aaInstalled) {
+                FilledTonalButton(
+                    onClick = { CarControls.startAa() },
+                    enabled = projecting,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                ) { Text(stringResource(R.string.home_aa_start), maxLines = 1) }
+                if (!projecting) {
+                    Text(
+                        stringResource(if (on) R.string.home_aa_works_once else R.string.home_aa_turn_on_first),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
+
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 12.dp, bottom = pad.calculateBottomPadding() + 24.dp),
@@ -276,7 +336,7 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Text(stringResource(R.string.cars_selected), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(if (activeCar?.id == CarProfiles.LEGACY_ID && activeCar.name == CarProfiles.DEFAULT_NAME)
-                        stringResource(R.string.cars_my_car) else activeCar?.name.orEmpty(), style = MaterialTheme.typography.titleMedium)
+                        stringResource(R.string.cars_my_car) else activeCar?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -288,7 +348,9 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             }
         }
 
-        if (iccoa || (connected && (direct || cable))) item(key = "call-status") {
+        val callsOnTop = iccoa || (connected && (direct || cable))
+        if (callsOnTop) item(key = "aa") { aaCard() }
+        if (callsOnTop) item(key = "call-status") {
             BluetoothCallsSetting(prominent = true, projectionConnected = connected, compact = !iccoa)
         }
 
@@ -310,11 +372,10 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
         }
 
-
         if (disconnectHelp) item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.report_disconnect_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.report_disconnect_title), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.report_disconnect_detail), style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = {
                         AaHeadUnitService.dismissDisconnectHelp()
@@ -340,6 +401,13 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
                     Spacer(Modifier.height(12.dp))
                     IccoaConnectionControls(iccoaState, checkNotNull(iccoaActions), wifiEnabled = radios.wifi)
                 } else {
+                    Text(
+                        stringResource(R.string.link_method),
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                    )
                     ChoiceStrip(
                         labels = listOf(stringResource(R.string.mode_hotspot), stringResource(R.string.mode_direct), stringResource(R.string.mode_usb)),
                         selectedIndex = linkMode,
@@ -352,7 +420,8 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
                             else -> R.string.mode_hotspot_help
                         }),
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 8.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp)
                     )
                     if (direct && !radios.wifi && !connected) {
                         Notice(stringResource(R.string.connection_wifi_off), stringResource(R.string.connection_wifi_settings)) {
@@ -414,6 +483,8 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             iccoaDevices(iccoaState, iccoaShowAll, radios.wifi) { iccoaShowAll = !iccoaShowAll }
         }
 
+        if (!callsOnTop) item(key = "aa") { aaCard() }
+
         if (hotspot && (connected || setup != null)) item(key = "hotspot-calls") {
             Section(stringResource(R.string.bluetooth_calls_title), expandedByDefault = on || connected) {
                 val setupHelp: @Composable () -> Unit = {
@@ -432,82 +503,18 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             }
         }
 
-        item(key = "setup") {
+        if (hasMissingPermissions) item(key = "setup") {
             Section(
                 stringResource(R.string.ui_permissions),
-                expandedByDefault = hasMissingPermissions && (needsAaSetup || !known),
-                summary = stringResource(when {
-                    !hasMissingPermissions -> R.string.state_done
-                    needsAaSetup -> R.string.check_starter
-                    else -> R.string.ui_optional
-                })
+                expandedByDefault = !known,
+                summary = stringResource(R.string.ui_optional)
             ) {
-                if (needsStarter && wantsAa && aaInstalled) {
-                    Check(stringResource(R.string.check_starter), starterOn, openStarterSettings)
-                    if (starterEnabled && !starterConnected) {
-                        Text(stringResource(R.string.aa_helper_disconnected))
-                    }
-                }
                 Text(stringResource(R.string.ui_optional), style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary)
-                if (needsStarter && !(wantsAa && aaInstalled)) {
-                    Check(stringResource(R.string.check_starter), starterOn, openStarterSettings)
-                }
                 Check(stringResource(R.string.check_touch), touchOn, openTouchSettings)
                 Check(stringResource(R.string.check_overlay), overlayOn, onOpenOverlay)
                 Check(stringResource(R.string.check_background), backgroundOn) { Fixes.open(context, Fixes.background(context)) }
-                if (android.os.Build.VERSION.SDK_INT >= 33 && (!touchOn || (needsStarter && !starterEnabled))) {
-                    RestrictedSettingsHelp()
-                }
-            }
-        }
-
-        item(key = "aa") {
-            Section(stringResource(R.string.settings_aa_title), expandedByDefault = needsAaSetup || (aaOnly && !aaInstalled)) {
-                if (!aaInstalled) {
-                    Text(
-                        stringResource(R.string.home_aa_missing),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    TextButton(onClick = onOpenAaSetup, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.home_aa_open_settings)) }
-                }
-                if (aaInstalled && !rootGranted) {
-                    AaStart(rememberAaServerOn(), aaOwnCopy)
-                    Spacer(Modifier.height(8.dp))
-                }
-                SwitchRow(
-                    title = stringResource(R.string.home_aa_only),
-                    enabled = aaInstalled || aaOnly,
-                    checked = aaOnly,
-                    description = stringResource(R.string.home_aa_only_description)
-                ) { enabled ->
-                    prefs.aaOnly = enabled
-                    if (enabled) {
-                        CarPlayer.stop()
-                        CarAssistantPanel.state.value?.let(CarAssistantPanel::dismiss)
-                        if (screenState.waitingForShare && !screenState.shareForSound) CarControls.cancelShareWait()
-                        if (screenState.mirroring) CarControls.stopMirror()
-                        if (projecting && !screenState.aaOverlay) CarControls.startAa()
-                    }
-                    CarStyles.reload()
-                }
-                if (aaInstalled) {
-                    FilledTonalButton(
-                        onClick = { CarControls.startAa() },
-                        enabled = projecting,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-                    ) { Text(stringResource(R.string.home_aa_start), maxLines = 1) }
-                    if (!projecting) {
-                        Text(
-                            stringResource(if (on) R.string.home_aa_works_once else R.string.home_aa_turn_on_first),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
+                if (android.os.Build.VERSION.SDK_INT >= 33 && !touchOn) RestrictedSettingsHelp()
             }
         }
     }
@@ -606,7 +613,6 @@ private fun directSteps(
         )
     )
 }
-
 
 @Composable
 private fun StatusCard(status: Status, checked: Boolean, onToggle: (Boolean) -> Unit) {
@@ -732,7 +738,7 @@ private fun Section(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                 if (!open && summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -756,6 +762,8 @@ private fun DuplicateAppCard(packageName: String, onUninstall: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(R.string.duplicate_app_title),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = scheme.onErrorContainer

@@ -690,4 +690,8 @@
     <string name="ui_empty">Ничего не найдено</string>
     <string name="ui_permissions">Разрешения FT</string>
     <string name="ui_optional">По желанию</string>
+    <string name="music_rate">Частота дискретизации CarLife</string>
+    <string name="music_rate_about">Попробуйте другую частоту, если музыка в автомобиле играет слишком медленно, быстро или с искажениями. Большинство автомобилей принимает 48 кГц.</string>
+    <string name="music_rate_value">%1$s кГц</string>
+    <string name="link_method">Способ подключения</string>
 </resources>

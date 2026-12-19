@@ -8,11 +8,21 @@ import app.ft.supercast.adb.AdbKeys
 
 /**
  * Builds launch commands and manages starting/stopping the privileged `app_process` SuperCast
- * helper process (`app.ft.server.Main`) via root or the local ADB bridge.
+ * helper process ([HelperMain] running `app.ft.server.Main`) via root or the local ADB bridge.
  */
 object Helper {
     private const val TAG = "SuperCast"
     const val MAIN = "app.ft.server.Main"
+    /** Class `app_process` starts: [HelperMain] keeps the keyboard on the car, then runs [MAIN]. */
+    const val ENTRY = "app.ft.supercast.HelperMain"
+    // MAIN stays on the line so `pgrep -f`/`pkill -f` on MAIN keep finding the helper.
+    private const val START = "$ENTRY $MAIN"
+    /**
+     * Stops running helpers from a shell. `pkill -f` also matches the `sh -c` line that runs it, so the
+     * pattern is bracketed to never match its own text; it must still run in its own shell, apart from
+     * any line that contains [MAIN].
+     */
+    const val KILL = "pkill -f 'app.ft.server.Mai[n]'"
     const val LOG = "/data/local/tmp/ft-helper.log"
     const val OPEN_BRIDGE = "adb tcpip 5555"
     private const val SHELL_UID = 2000
@@ -32,15 +42,15 @@ object Helper {
 
     /** Formats a foreground `app_process` invocation for the helper with [token]. */
     fun run(apk: String, token: String): String =
-        "CLASSPATH=$apk app_process / $MAIN token=$token$pkgArg"
+        "CLASSPATH=$apk app_process / $START token=$token$pkgArg"
 
     internal fun viaEnv(apk: String, token: String): String =
-        "env CLASSPATH=$apk app_process / $MAIN token=$token$pkgArg"
+        "env CLASSPATH=$apk app_process / $START token=$token$pkgArg"
 
     /** Returns a copy-pasteable `adb shell` command for launching the helper from a host PC. */
     fun computerCommand(context: Context, token: String): String {
         val apk = apkPath(context) ?: "\$(pm path $pkg | cut -d: -f2)"
-        return "adb shell \"rm -f $LOG; CLASSPATH=$apk nohup app_process / $MAIN token=$token$pkgArg >$LOG 2>&1 &\""
+        return "adb shell \"rm -f $LOG; CLASSPATH=$apk nohup app_process / $START token=$token$pkgArg >$LOG 2>&1 &\""
     }
 
     /** Returns true if a helper process matching [MAIN] is currently running (requires root). */
@@ -104,7 +114,7 @@ object Helper {
                 AdbClient.Result.NOT_ALLOWED -> return Adb.NOT_ALLOWED
                 else -> return Adb.NO_BRIDGE
             }
-            client.shell("pkill -f $MAIN")
+            client.shell(KILL)
             client.shell("rm -f $LOG; setsid nohup ${viaEnv(apk, token)} >$LOG 2>&1 </dev/null &", waitMs = 2000)
             // Closing the bridge at once can kill the child before it has left the shell's session.
             repeat(24) {

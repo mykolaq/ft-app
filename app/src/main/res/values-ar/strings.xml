@@ -690,4 +690,8 @@
     <string name="ui_empty">لا توجد نتائج</string>
     <string name="ui_permissions">أذونات FT</string>
     <string name="ui_optional">اختياري</string>
+    <string name="music_rate">معدل عينات موسيقى CarLife</string>
+    <string name="music_rate_about">جرّب معدلًا آخر إذا كانت الموسيقى في السيارة بطيئة جدًا أو سريعة جدًا أو مشوشة. معظم السيارات تقبل 48 كيلوهرتز.</string>
+    <string name="music_rate_value">%1$s كيلوهرتز</string>
+    <string name="link_method">طريقة الاتصال</string>
 </resources>

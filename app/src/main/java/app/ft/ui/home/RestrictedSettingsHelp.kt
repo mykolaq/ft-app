@@ -1,6 +1,7 @@
 package app.ft.ui.home
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +33,7 @@ internal fun RestrictedSettingsHelp() {
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.ft_access_warning))
                 Text(stringResource(R.string.ft_access_menu))
                 Text(stringResource(R.string.ft_access_return,

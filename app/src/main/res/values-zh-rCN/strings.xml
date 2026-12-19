@@ -690,4 +690,8 @@
     <string name="ui_empty">未找到结果</string>
     <string name="ui_permissions">FT 权限</string>
     <string name="ui_optional">可选</string>
+    <string name="music_rate">CarLife 音乐采样率</string>
+    <string name="music_rate_about">如果车上的音乐太慢、太快或失真，请换一个采样率试试。大多数车机支持 48 kHz。</string>
+    <string name="music_rate_value">%1$s kHz</string>
+    <string name="link_method">连接方式</string>
 </resources>

@@ -690,4 +690,8 @@
     <string name="ui_empty">ئەنجام نەهاتن دیتن</string>
     <string name="ui_permissions">مۆڵەتێن FT</string>
     <string name="ui_optional">ئارەزوومەندانە</string>
+    <string name="music_rate">رێژەیا نموونەیێن موزیکا CarLife</string>
+    <string name="music_rate_about">ئەگەر موزیک د ترومبێلێ دا زۆر هێدی، زۆر لەز یان تێکچووی لێدا، رێژەیەکا دی تاقی بکە. پترییا ترومبێلان 48 کیلۆهێرتز وەردگرن.</string>
+    <string name="music_rate_value">%1$s کیلۆهێرتز</string>
+    <string name="link_method">رێکا گرێدانێ</string>
 </resources>

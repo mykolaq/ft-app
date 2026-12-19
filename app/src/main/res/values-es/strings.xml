@@ -690,4 +690,8 @@
     <string name="ui_empty">Sin resultados</string>
     <string name="ui_permissions">Permisos de FT</string>
     <string name="ui_optional">Opcional</string>
+    <string name="music_rate">Frecuencia de muestreo de CarLife</string>
+    <string name="music_rate_about">Prueba otra frecuencia si la música suena demasiado lenta, rápida o distorsionada en el coche. La mayoría de los coches admite 48 kHz.</string>
+    <string name="music_rate_value">%1$s kHz</string>
+    <string name="link_method">Conectar con</string>
 </resources>

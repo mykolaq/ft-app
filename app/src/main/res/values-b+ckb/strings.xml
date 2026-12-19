@@ -690,4 +690,8 @@
     <string name="ui_empty">هیچ ئەنجامێک نەدۆزرایەوە</string>
     <string name="ui_permissions">مۆڵەتەکانی FT</string>
     <string name="ui_optional">ئارەزوومەندانە</string>
+    <string name="music_rate">ڕێژەی نموونەی میوزیکی CarLife</string>
+    <string name="music_rate_about">ئەگەر میوزیک لە ئۆتۆمبێلەکەدا زۆر هێواش، زۆر خێرا یان تێکچوو لێدرا، ڕێژەیەکی تر تاقی بکەرەوە. زۆربەی ئۆتۆمبێلەکان 48 کیلۆهێرتز وەردەگرن.</string>
+    <string name="music_rate_value">%1$s کیلۆهێرتز</string>
+    <string name="link_method">شێوازی پەیوەندی</string>
 </resources>

@@ -690,4 +690,8 @@
     <string name="ui_empty">Brak wyników</string>
     <string name="ui_permissions">Uprawnienia FT</string>
     <string name="ui_optional">Opcjonalne</string>
+    <string name="music_rate">Częstotliwość próbkowania CarLife</string>
+    <string name="music_rate_about">Wypróbuj inną częstotliwość, jeśli muzyka w aucie gra za wolno, za szybko lub jest zniekształcona. Większość aut przyjmuje 48 kHz.</string>
+    <string name="music_rate_value">%1$s kHz</string>
+    <string name="link_method">Połącz przez</string>
 </resources>

@@ -107,4 +107,39 @@ class MediaStreamTest {
         assertEquals("MEDIA_INIT", out.first())
         assertEquals(2, stream.opened)
     }
+
+    @Test
+    fun stalledTrackRestartKeepsSelectedRate() {
+        val rates = mutableListOf<Int>()
+        val media = MediaStream(
+            send = { id, payload ->
+                if (id == CarLifeProtocol.MEDIA_INIT) rates += app.ft.core.ProtoReader(payload).int(1)
+                if (id == CarLifeProtocol.MEDIA_DATA) now += 5105
+            },
+            status = { _, _ -> },
+            clock = { now },
+            rate = { 44100 }
+        )
+        media.oldVehicle = false
+        media.data(ByteArray(4800 * 4))
+        media.trackChanged()
+        media.data(ByteArray(4800 * 4))
+        assertEquals(listOf(44100, 44100), rates)
+    }
+
+    @Test
+    fun chosenRateIsAnnouncedAndUsedForTheMusic() {
+        val sent = ArrayList<Pair<String, ByteArray>>()
+        val slow = MediaStream(
+            send = { id, payload -> sent += CarLifeProtocol.name(id) to payload },
+            status = { _, _ -> },
+            clock = { now },
+            rate = { 44100 }
+        )
+        slow.oldVehicle = false
+        slow.data(ByteArray(4800 * 4))
+        assertEquals(44100, slow.rateHz)
+        assertEquals(44100, app.ft.core.ProtoReader(sent.first { it.first == "MEDIA_INIT" }.second).int(1))
+        assertEquals(4410 * 4, sent.first { it.first == "MEDIA_DATA" }.second.size)
+    }
 }

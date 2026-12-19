@@ -690,4 +690,8 @@
     <string name="ui_empty">Nessun risultato</string>
     <string name="ui_permissions">Autorizzazioni di FT</string>
     <string name="ui_optional">Facoltativo</string>
+    <string name="music_rate">Frequenza di campionamento CarLife</string>
+    <string name="music_rate_about">Prova un’altra frequenza se in auto la musica è troppo lenta, troppo veloce o distorta. La maggior parte delle auto accetta 48 kHz.</string>
+    <string name="music_rate_value">%1$s kHz</string>
+    <string name="link_method">Connetti con</string>
 </resources>
