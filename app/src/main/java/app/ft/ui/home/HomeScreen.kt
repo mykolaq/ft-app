@@ -176,7 +176,6 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
     val starterConnected by AaStarterAccessibilityService.connected.collectAsState()
     val starterOn = starterEnabled && starterConnected
     val rootGranted = rememberRootGranted()
-    val needsStarter = !rootGranted
     val openStarterSettings = rememberAccessibilityConsent(AccessibilityUse.AA_STARTER) {
         AaSwitch.openAccessibilitySettings(context)
     }
@@ -244,8 +243,10 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
     }
     val showConnection = !projecting && (!known || on)
     var connectionOpen by rememberSaveable(connectionKey, showConnection) { mutableStateOf(showConnection) }
-    val starterMissing = needsStarter && !starterOn && aaInstalled && !aaOwnCopy
-    val needsAaSetup = (wantsAa || aaPrepare) && starterMissing
+    val showStarter = !rootGranted && aaInstalled && !aaOwnCopy
+    val starterMissing = showStarter && !starterOn
+    val starterRequired = showStarter && (wantsAa || aaPrepare)
+    val needsAaSetup = starterRequired && !starterOn
     val aaPreparation = if (iccoa) iccoaState.aaPreparation else car.aaPreparation
 
     fun pickMode(value: Int) {
@@ -271,13 +272,7 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
     }
 
     val aaCard: @Composable () -> Unit = {
-        Section(stringResource(R.string.settings_aa_title), expandedByDefault = needsAaSetup || (aaOnly && !aaInstalled)) {
-            if (starterMissing) {
-                Check(stringResource(R.string.check_starter), false, openStarterSettings)
-                if (starterEnabled) {
-                    Text(stringResource(R.string.aa_helper_disconnected))
-                } else if (android.os.Build.VERSION.SDK_INT >= 33) RestrictedSettingsHelp()
-            }
+        Section(stringResource(R.string.settings_aa_title), expandedByDefault = aaOnly && !aaInstalled) {
             if (!aaInstalled) {
                 Text(
                     stringResource(R.string.aa_missing_title),
@@ -503,18 +498,33 @@ fun HomeScreen(pad: PaddingValues, onOpenAccessibility: () -> Unit, onOpenOverla
             }
         }
 
-        if (hasMissingPermissions) item(key = "setup") {
+        if (hasMissingPermissions || showStarter) item(key = "setup") {
             Section(
                 stringResource(R.string.ui_permissions),
-                expandedByDefault = !known,
-                summary = stringResource(R.string.ui_optional)
+                expandedByDefault = needsAaSetup || (!known && hasMissingPermissions),
+                summary = stringResource(when {
+                    needsAaSetup -> R.string.check_starter
+                    !hasMissingPermissions && !starterMissing -> R.string.state_done
+                    else -> R.string.ui_optional
+                })
             ) {
-                Text(stringResource(R.string.ui_optional), style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary)
+                if (!starterRequired) OptionalLabel()
+                if (showStarter) {
+                    Check(stringResource(R.string.check_starter), starterOn, openStarterSettings,
+                        action = if (starterEnabled) R.string.nav_settings else R.string.action_allow)
+                    if (starterEnabled && !starterConnected) {
+                        Text(stringResource(R.string.aa_helper_disconnected))
+                    }
+                }
+                if (starterRequired) OptionalLabel()
                 Check(stringResource(R.string.check_touch), touchOn, openTouchSettings)
+                if (!touchOn) {
+                    Text(stringResource(R.string.touch_service_desc), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Check(stringResource(R.string.check_overlay), overlayOn, onOpenOverlay)
-                Check(stringResource(R.string.check_background), backgroundOn) { Fixes.open(context, Fixes.background(context)) }
-                if (android.os.Build.VERSION.SDK_INT >= 33 && !touchOn) RestrictedSettingsHelp()
+                Check(stringResource(R.string.check_background), backgroundOn, { Fixes.open(context, Fixes.background(context)) })
+                if (android.os.Build.VERSION.SDK_INT >= 33 && (!touchOn || (showStarter && !starterEnabled))) RestrictedSettingsHelp()
             }
         }
     }
@@ -668,7 +678,13 @@ private fun Notice(text: String, action: String? = null, onAction: () -> Unit = 
 }
 
 @Composable
-private fun Check(title: String, granted: Boolean, onGrant: () -> Unit) {
+private fun OptionalLabel() {
+    Text(stringResource(R.string.ui_optional), style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
+private fun Check(title: String, granted: Boolean, onGrant: () -> Unit, action: Int = R.string.action_allow) {
     val scheme = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val stacked = maxWidth < 288.dp * LocalDensity.current.fontScale
@@ -679,18 +695,18 @@ private fun Check(title: String, granted: Boolean, onGrant: () -> Unit) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 8.dp))
                 if (!stacked) {
                     if (granted) Text(stringResource(R.string.state_done), style = MaterialTheme.typography.labelLarge, color = scheme.primary)
-                    else GrantButton(onGrant)
+                    else GrantButton(onGrant, action)
                 }
             }
-            if (stacked && !granted) GrantButton(onGrant, Modifier.align(Alignment.End))
+            if (stacked && !granted) GrantButton(onGrant, action, Modifier.align(Alignment.End))
         }
     }
 }
 
 @Composable
-private fun GrantButton(onGrant: () -> Unit, modifier: Modifier = Modifier) {
+private fun GrantButton(onGrant: () -> Unit, action: Int, modifier: Modifier = Modifier) {
     FilledTonalButton(onClick = onGrant, modifier = modifier, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-        Text(stringResource(R.string.action_allow), textAlign = TextAlign.Center)
+        Text(stringResource(action), textAlign = TextAlign.Center)
     }
 }
 
