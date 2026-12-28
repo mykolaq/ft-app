@@ -116,41 +116,6 @@ jobs:
           verify(old)
           assert(Number(old.versionId)===2065024169 && old.packages.length===0)
           const history=(await api(base+'?page=0&size=100')).content
-          const active=history.find(v=>v.versionStatus==='ACTIVE')
-          assert(active && !history.some(v=>Number(v.versionCode)>=232))
-          const live=await details(active.versionId)
-          assert(live.fileUids.filter(f=>f.type==='SCREENSHOT').length===6)
-          const payload={...patch,appName:old.appName,shortDescription:old.shortDescription,publishType:'INSTANTLY',partialValue:100}
-          console.log('FT_BACKUP',old.versionId,old.shortDescription.length,old.fileUids.length,active.versionId)
-          await api(base+'/2065024169',null)
-          const created=await api(base,payload)
-          const id=Number(created.versionId??created)
-          console.log('FT_NEW',id)
-          assert(id>0 && id!==2065024169)
-          const path=base.replace('/v1/', '/v2/')+'/'+id
-          const d=await details(id)
-          verify(d)
-          assert(d.appName===old.appName && d.shortDescription===old.shortDescription && Number(d.versionId)===id)
-          console.log('FT_READY',d.versionId,d.publishType,d.fileUids.length)
-          const target = a => Number(a.verCode)===232 && a.verName==='4.2.5'
-          assert(d.packages.length===0)
-          const file = new FormData()
-          file.append('file', new Blob([readFileSync('FT.apk')], {type:'application/vnd.android.package-archive'}), 'FT.apk')
-          await api(base+'/'+id+'/apk?servicesType=Unknown&isMainApk=true',file)
-          console.log('FT_UPLOAD_OK')
-          await api(base+'/'+id+'/commit',{})
-          console.log('FT_SUBMITTED',id)
-          for(let i=0;i<8;i++){
-            await new Promise(resolve=>setTimeout(resolve,4000))
-            const [r]=(await api(base+'?ids='+id)).content
-            const a=await api(path)
-            console.log('FT_STATUS',r.versionId,r.versionName,r.versionCode,r.versionStatus,a.publishType)
-            for(const f of a.packages) console.log('FT_APK',f.verName,f.verCode,f.isMainApk)
-            if(r.versionStatus==='DRAFT'||Number(r.versionCode)<1) continue
-            assert(Number(r.versionCode)===232 && r.versionName==='4.2.5' && a.packages.every(target))
-            assert(['AUTO_CHECK','MODERATION','TAKEN_FOR_MODERATION','READY_FOR_PUBLICATION','ACTIVE'].includes(r.versionStatus))
-            console.log('FT_VERIFIED',r.versionStatus)
-            process.exitCode=0
-            break
-          }
+
+          for(const v of history) console.log('FT_ROW',v.versionId,v.versionName,v.versionCode,v.versionStatus)
           JS
