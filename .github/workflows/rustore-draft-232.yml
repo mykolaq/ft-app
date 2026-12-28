@@ -1,4 +1,4 @@
-name: Prepare RuStore draft FT 4.2.5
+name: Submit to RuStore moderation FT 4.2.5
 on:
   push:
     branches: [codex/rustore-draft-232]
@@ -21,7 +21,7 @@ jobs:
           test "$(gh api repos/mykolaq/ft-app/releases/500555598 --jq .draft)" = true
           gh api -H 'Accept: application/octet-stream' repos/mykolaq/ft-app/releases/assets/957174794 > FT.apk
           echo '9cd9c450fdac2c0715ec8983f8a404f87a38f4d381263cafd2999e2af1da7ff2  FT.apk' | sha256sum -c -
-      - name: Update draft only
+      - name: Submit verified draft for moderation
         env:
           RUSTORE_KEY_ID: ${{ secrets.RUSTORE_KEY_ID }}
           RUSTORE_PRIVATE_KEY: ${{ secrets.RUSTORE_PRIVATE_KEY }}
@@ -73,7 +73,7 @@ jobs:
           async function api(path, data) {
             const multipart = data instanceof FormData
             const res = await fetch('https://public-api-m.rustore.ru/public' + path, {
-              method: data === undefined ? 'GET' : multipart || path === '/auth' ? 'POST' : 'PATCH',
+              method: data === undefined ? 'GET' : 'POST',
               redirect: 'error',
               headers: multipart ? headers : {...headers, 'Content-Type': 'application/json'},
               body: multipart ? data : JSON.stringify(data),
@@ -82,6 +82,7 @@ jobs:
             const result = await res.json().catch(() => null)
             console.log(path, res.status, result?.code === 'OK' ? 'OK' : 'failed')
             if (!res.ok || result?.code !== 'OK') {
+              if(path.endsWith('/commit')) console.log('FT_ERROR', String(result?.message).slice(0,350))
               if (path === '/auth') {
                 const reason = String(result?.message ?? '').replace(/[^a-zA-Zа-яА-ЯёЁ ]/g,' ').replace(/[a-zA-Z]{16,}/g,'').slice(0,110)
                 console.log('Auth error:', reason, res.headers.get('content-type'))
@@ -106,29 +107,29 @@ jobs:
 
           const id = 2065024169
           const path = base.replace('/v1/', '/v2/') + '/' + id
-          const check = async () => {
-            const d = await api(path)
-            assert(Number(d.versionId)===id && d.versionStatus==='DRAFT' && d.appName.startsWith('FT'))
-            console.log('FT_DRAFT',d.versionId,d.versionStatus,d.packages?.length,d.fileUids?.length)
-            return d
+
+          const previous = await api(base.replace('/v1/', '/v2/') + '/2065021958')
+          assert(previous.versionStatus === 'ARCHIVED')
+          const d = await api(path)
+          assert(Number(d.versionId)===id && d.appName.startsWith('FT') && d.versionStatus==='DRAFT')
+          assert(d.publishType==='INSTANTLY' && d.fileUids.filter(f=>f.type==='SCREENSHOT').length===6)
+          for(const k in patch) assert(d[k]?.replaceAll('\r','').trim()===patch[k],k)
+          const target = a => Number(a.verCode)===232 && a.verName==='4.2.5'
+          assert(d.packages.every(target) && (!d.versionName || d.versionName==='4.2.5'))
+          console.log('FT_READY',d.versionId,d.publishType,d.packages.length)
+          await api(base+'/'+id+'/commit',{})
+          console.log('FT_SUBMITTED',id)
+          for(let i=0;i<8;i++){
+            await new Promise(resolve=>setTimeout(resolve,4000))
+            const [r]=(await api(base+'?ids='+id)).content
+            const a=await api(path)
+            console.log('FT_STATUS',r.versionId,r.versionName,r.versionCode,r.versionStatus,a.publishType)
+            for(const f of a.packages) console.log('FT_APK',f.verName,f.verCode,f.isMainApk)
+            if(r.versionStatus==='DRAFT'||Number(r.versionCode)<1) continue
+            assert(Number(r.versionCode)===232 && r.versionName==='4.2.5' && a.packages.every(target))
+            assert(['AUTO_CHECK','MODERATION','TAKEN_FOR_MODERATION','READY_FOR_PUBLICATION','ACTIVE'].includes(r.versionStatus))
+            console.log('FT_VERIFIED',r.versionStatus)
+            process.exitCode=0
+            break
           }
-          const before = await check()
-          assert(before.packages?.length===0 && before.versionName==null)
-          const stable = d => JSON.stringify([d.appName,d.shortDescription,d.publishType,d.partialValue,d.fileUids.map(f=>f.fileUid).sort()])
-          await api(path,patch)
-          const verify = d => {
-            assert(stable(before)===stable(d))
-            for(const k in patch) assert(d[k]?.replaceAll('\r','').trim()===patch[k],k)
-            console.log('FT_TEXT_OK',d.whatsNew.length,d.moderInfo.length,d.fullDescription.length)
-          }
-          const edited = await check()
-          verify(edited)
-          assert(edited.packages?.length===0)
-          const file = new FormData()
-          file.append('file', new Blob([readFileSync('FT.apk')], {type:'application/vnd.android.package-archive'}), 'FT-4.2.5-232-rustore.apk')
-          await api(base+'/'+id+'/apk?servicesType=Unknown&isMainApk=true',file)
-          console.log('FT_UPLOAD_OK')
-          const after = await check()
-          verify(after)
-          for(const a of after.packages) console.log('FT_APK',a.verName,a.verCode,a.isMainApk)
           JS
