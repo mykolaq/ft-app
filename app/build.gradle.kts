@@ -100,6 +100,8 @@ android {
         create("rustore") {
             dimension = "store"
             applicationId = "app.ft.rustore"
+            // Build 232 was already submitted to RuStore.
+            versionCode = maxOf(defaultConfig.versionCode!!, 233)
             buildConfigField("boolean", "PLAY", "true")
         }
     }
