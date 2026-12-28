@@ -82,7 +82,7 @@ jobs:
             const result = await res.json().catch(() => null)
             console.log(path, res.status, result?.code === 'OK' ? 'OK' : 'failed')
             if (!res.ok || result?.code !== 'OK') {
-              if(path.endsWith('/commit')) console.log('FT_ERROR', String(result?.message).slice(0,350))
+              if(path.startsWith(base)) console.log('FT_ERROR', String(result?.message).slice(0,350))
               if (path === '/auth') {
                 const reason = String(result?.message ?? '').replace(/[^a-zA-Zа-яА-ЯёЁ ]/g,' ').replace(/[a-zA-Z]{16,}/g,'').slice(0,110)
                 console.log('Auth error:', reason, res.headers.get('content-type'))
@@ -117,6 +117,11 @@ jobs:
           const target = a => Number(a.verCode)===232 && a.verName==='4.2.5'
           assert(d.packages.every(target) && (!d.versionName || d.versionName==='4.2.5'))
           console.log('FT_READY',d.versionId,d.publishType,d.packages.length)
+          assert(d.packages.length===0)
+          const file = new FormData()
+          file.append('file', new Blob([readFileSync('FT.apk')], {type:'application/vnd.android.package-archive'}), 'FT.apk')
+          await api(base+'/'+id+'/apk?servicesType=Unknown&isMainApk=true',file)
+          console.log('FT_UPLOAD_OK')
           await api(base+'/'+id+'/commit',{})
           console.log('FT_SUBMITTED',id)
           for(let i=0;i<8;i++){
