@@ -63,8 +63,8 @@ android {
         applicationId = "app.ft"
         minSdk = 29
         targetSdk = 36
-        versionCode = 229
-        versionName = "4.2.2"
+        versionCode = 231
+        versionName = "4.2.4"
     }
 
     signingConfigs {
@@ -93,8 +93,8 @@ android {
         create("playstore") {
             dimension = "store"
             applicationId = "com.shkomaghdid.ft"
-            // Play needs a new code for every upload; 187 is already on Play.
-            versionCode = 188
+            // Play needs a new code for every upload; 189 is already on Play.
+            versionCode = 190
             buildConfigField("boolean", "PLAY", "true")
         }
         create("rustore") {

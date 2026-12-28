@@ -190,14 +190,22 @@ class NavigationRelay(
             else -> 1
         }
 
+        fun turnCode(maneuver: Int, plain: Boolean): Int = turnCode(maneuver).let { if (plain && it == DEPART) STRAIGHT else it }
+
+        fun road(info: NavigationInfo, plain: Boolean): String = if (plain && info.road.isBlank()) UNNAMED_ROAD else info.road
+
+        private const val DEPART = 23
+        private const val STRAIGHT = 1
+        const val UNNAMED_ROAD = "-"
+
         /**
          * Encodes a `CMD_NAVI_NEXT_TURN_INFO` protobuf payload. Field 6 is the turn icon on
          * [newVehicle] head units; older ones also get the seconds to the turn there.
          */
-        fun payload(action: Int, info: NavigationInfo, totalDistance: Int, icon: ByteArray, newVehicle: Boolean): ByteArray {
+        fun payload(action: Int, info: NavigationInfo, totalDistance: Int, icon: ByteArray, newVehicle: Boolean, plain: Boolean = false): ByteArray {
             val remain = (info.distanceMeters ?: 0).coerceAtLeast(0)
-            val w = ProtoWriter().int32(1, action).int32(2, turnCode(info.maneuver))
-                .string(3, info.road).int32(4, maxOf(totalDistance, remain, 1))
+            val w = ProtoWriter().int32(1, action).int32(2, turnCode(info.maneuver, plain))
+                .string(3, road(info, plain)).int32(4, maxOf(totalDistance, remain, 1))
                 .int32(5, remain)
             if (!newVehicle) w.int32(6, info.timeSeconds.coerceAtLeast(0))
             return w.bytes(6, icon).toByteArray()

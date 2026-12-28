@@ -13,6 +13,7 @@ import app.ft.core.Prefs
 import app.ft.core.ProtoReader
 import app.ft.core.ProtoWriter
 import app.ft.core.VehicleTelemetry
+import app.ft.projection.AvcLevel
 import app.ft.projection.VideoPlan
 import app.ft.projection.VideoPlans
 import app.ft.projection.VideoProfile
@@ -100,6 +101,11 @@ class CarLifeSession(
     @Volatile var streamWidth = 1280; private set
     @Volatile var streamHeight = 720; private set
     @Volatile var fps = VideoPlans.START_FPS; private set
+    @Volatile private var plainCards = false
+    @Volatile private var desayVideo = false
+    @Volatile private var levelFps = LEVEL_FPS
+    @Volatile private var levelBitrate = 0
+    @Volatile private var levelNoted = false
     @Volatile var fullRateStart = false
     @Volatile private var carAskedRate = false
     @Volatile private var streamStartedAt = 0L
@@ -152,10 +158,10 @@ class CarLifeSession(
         { action, info, total ->
             if (action != 2) {
                 val actionLabel = navActionName(action)
-                DiagLog.i(tag, "Sent instrument cluster navigation $actionLabel to head unit | action=$action($actionLabel) turn=${NavigationRelay.turnCode(info.maneuver)} maneuver=${info.maneuver}")
+                DiagLog.i(tag, "Sent instrument cluster navigation $actionLabel to head unit | action=$action($actionLabel) turn=${NavigationRelay.turnCode(info.maneuver, plainCards)} maneuver=${info.maneuver} road=${if (info.road.isBlank()) "none" else "named"} plain=$plainCards")
             }
             if (matched) cmd(CarLifeProtocol.CMD_NAVI_NEXT_TURN_INFO,
-                NavigationRelay.payload(action, info, total, NavigationIcons.png(info.maneuver, info.exit), newVehicle), quiet = true)
+                NavigationRelay.payload(action, info, total, NavigationIcons.png(info.maneuver, info.exit), newVehicle, plainCards), quiet = true)
         },
         { active -> moduleUpdate(CarLifeProtocol.MODULE_NAVI, if (active) 1 else 0) },
         dispatch = { task -> Dispatchers.IO.asExecutor().execute { task() } },
@@ -216,13 +222,16 @@ class CarLifeSession(
         feed.close()
         media.forget()
         navigation.reset()
+        plainCards = false
+        desayVideo = false
+        levelNoted = false
         VehicleTelemetry.clear("BAIDU")
         aaMusic.close()
         unwatchScreen()
     }
 
     /** Feeds codec configuration bytes (e.g. SPS/PPS) into the outbound video stream state machine. */
-    fun videoConfig(config: ByteArray) = feed.config(config)
+    fun videoConfig(config: ByteArray) = feed.config(levelled(config, 0))
 
     /** Feeds an encoded video access unit into the outbound video stream. */
     fun videoFrame(frame: ByteArray, key: Boolean) {
@@ -232,7 +241,19 @@ class CarLifeSession(
     }
 
     /** Takes ownership of an encoded frame with HEAD_STREAM bytes reserved before its payload. */
-    internal fun videoFrameWithHeaderSpace(packet: ByteArray, key: Boolean) = feed.frame(packet, key)
+    internal fun videoFrameWithHeaderSpace(packet: ByteArray, key: Boolean) =
+        feed.frame(if (key) levelled(packet, CarLifeProtocol.HEAD_STREAM) else packet, key)
+
+    private fun levelled(data: ByteArray, offset: Int): ByteArray {
+        if (!desayVideo) return data
+        val level = AvcLevel.needed(streamWidth, streamHeight, levelFps, levelBitrate)
+        val fitted = AvcLevel.fit(data, level, offset)
+        if (fitted !== data && !levelNoted) {
+            levelNoted = true
+            DiagLog.i(tag, "Lowered the H.264 level in the video stream to what the picture needs; Desay head units mishandle a higher one | level=$level stream=${streamWidth}x$streamHeight fps=$levelFps bitrateKbps=${levelBitrate / 1000}")
+        }
+        return fitted
+    }
 
     /** Current state of the outbound video feed (off, starting, running, paused, resuming). */
     val videoMode: VideoFeed.Mode get() = feed.mode
@@ -392,6 +413,7 @@ class CarLifeSession(
         private const val VIDEO_POLL_MS = 50L
         private const val QUIET_FRAMES = 6
         private const val HEARTBEAT_CAP_MS = 900L
+        private const val LEVEL_FPS = 30
     }
 
     private fun linked() {
@@ -472,6 +494,9 @@ class CarLifeSession(
                 val r = ProtoReader(c.payload)
                 val fields = r.fields.keys.joinToString(" ") { k -> "$k=${r.string(k) ?: r.int(k)}" }
                 DiagLog.i(tag, if (fields.isEmpty()) "Received head unit info" else "Received head unit info | $fields")
+                plainCards = ClusterNavigationGuard.plainCards(r.string(13), r.string(2), r.string(7))
+                if (plainCards) DiagLog.i(tag, "Sending this head unit plain turn directions; its CarLife closes on the usual depart card | manufacturer=${r.string(13)} board=${r.string(2)}")
+                desayVideo = AvcLevel.wantedBy(r.string(13), r.string(4))
             }
             CarLifeProtocol.CMD_HU_FEATURE_CONFIG_RESPONSE -> {
                 val r = ProtoReader(c.payload)
@@ -486,6 +511,10 @@ class CarLifeSession(
                     0 -> {
                         encryptProbe?.cancel()
                         DiagLog.i(tag, "Head unit has content encryption disabled; continuing in plaintext")
+                    }
+                    null -> if (features.isNotEmpty()) {
+                        encryptProbe?.cancel()
+                        DiagLog.i(tag, "Head unit did not ask for content encryption; continuing in plaintext")
                     }
                     else -> Unit
                 }
@@ -581,7 +610,12 @@ class CarLifeSession(
                 cmd(CarLifeProtocol.CMD_MD_AUTHEN_RESPONSE, ProtoWriter().string(1, answer ?: random).toByteArray())
             }
             CarLifeProtocol.CMD_HU_AUTHEN_RESULT -> {
-                DiagLog.i(tag, "Received head unit authentication result | passed=${ProtoReader(c.payload).bool(1)}")
+                val passed = ProtoReader(c.payload).bool(1)
+                DiagLog.i(tag, "Received head unit authentication result | passed=$passed")
+                if (passed && newVehicle) {
+                    cmd(CarLifeProtocol.CMD_MD_AUTHEN_RESULT, ProtoWriter().bool(1, true).toByteArray())
+                    DiagLog.i(tag, "Sent the phone's authentication result to head unit | passed=true")
+                }
             }
             CarLifeProtocol.CMD_GO_TO_FOREGROUND -> {
                 val mode = feed.start()
@@ -741,6 +775,8 @@ class CarLifeSession(
         streamWidth = plan.streamWidth
         streamHeight = plan.streamHeight
         fps = plan.fps
+        levelFps = maxOf(plan.fps, asked, LEVEL_FPS)
+        levelBitrate = plan.bitrate
         DiagLog.i(tag, "Negotiated video stream configuration | carScreen=${carW}x$carH stream=${streamWidth}x$streamHeight content=${width}x$height fps=$fps bitrateKbps=${plan.bitrate / 1000} requestedFps=$asked restored=${restored != null}")
         feed.open()
         onVideoConfig?.invoke(plan)

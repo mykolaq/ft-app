@@ -37,6 +37,22 @@ class NavigationRelayTest {
         assertEquals(200, turns.last().third)
     }
 
+    @Test fun plainCardsDepartStraightAndNeverSendAnEmptyRoad() {
+        val icon = byteArrayOf(1)
+        val depart = NavigationInfo(true, 1, "", distanceMeters = 120)
+        val plain = ProtoReader(NavigationRelay.payload(1, depart, 120, icon, newVehicle = true, plain = true))
+        assertEquals(1, plain.int(2, -1))
+        assertEquals(NavigationRelay.UNNAMED_ROAD, plain.string(3))
+        val usual = ProtoReader(NavigationRelay.payload(1, depart, 120, icon, newVehicle = true))
+        assertEquals(23, usual.int(2, -1))
+        assertEquals("", usual.string(3))
+        val named = ProtoReader(NavigationRelay.payload(2, turn, 300, icon, newVehicle = true, plain = true))
+        assertEquals(3, named.int(2, -1))
+        assertEquals("Lenina", named.string(3))
+        assertArrayEquals(icon, named.bytes(6))
+        assertEquals(24, NavigationRelay.turnCode(39, plain = true))
+    }
+
     @Test fun voiceEndDoesNotDeactivateAnOngoingRoute() {
         relay.subscribe(true)
         relay.update(turn)

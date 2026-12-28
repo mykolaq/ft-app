@@ -17,7 +17,7 @@
     <string name="about_edition">Edición de Google Play</string>
     <string name="about_privacy">Política de privacidad</string>
     <string name="about_source">Código fuente</string>
-    <string name="about_license">Licencia: Apache 2.0</string>
+    <string name="about_license">Licencia: MIT</string>
     <string name="about_development_help">Colaboración en el desarrollo</string>
     <string name="about_data">FT no usa cuentas, publicidad ni analíticas. Los ajustes, registros y perfiles de coche se guardan en el teléfono. El widget del tiempo envía una ubicación aproximada a Open-Meteo para obtener el pronóstico. Los informes de diagnóstico solo salen del teléfono cuando decides compartirlos.</string>
     <string name="about_permissions_title">Permisos y motivos por los que FT los solicita</string>

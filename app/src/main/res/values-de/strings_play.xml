@@ -17,7 +17,7 @@
     <string name="about_edition">Google Play-Version</string>
     <string name="about_privacy">Datenschutzerklärung</string>
     <string name="about_source">Quellcode</string>
-    <string name="about_license">Lizenz: Apache 2.0</string>
+    <string name="about_license">Lizenz: MIT</string>
     <string name="about_development_help">Unterstützung bei der Entwicklung</string>
     <string name="about_data">FT nutzt keine Konten, Werbung oder Analysedienste. Einstellungen, Protokolle und Fahrzeugprofile bleiben auf deinem Handy. Für die Vorhersage sendet das Wetter-Widget gerundete Standortdaten an Open-Meteo. Ein Diagnosebericht verlässt dein Handy nur, wenn du ihn selbst teilst.</string>
     <string name="about_permissions_title">Berechtigungen und ihr Zweck</string>
