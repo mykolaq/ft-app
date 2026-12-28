@@ -73,10 +73,10 @@ jobs:
           async function api(path, data) {
             const multipart = data instanceof FormData
             const res = await fetch('https://public-api-m.rustore.ru/public' + path, {
-              method: data === undefined ? 'GET' : 'POST',
+              method: data === undefined ? 'GET' : data === null && path === base+'/2065024169' ? 'DELETE' : 'POST',
               redirect: 'error',
               headers: multipart ? headers : {...headers, 'Content-Type': 'application/json'},
-              body: multipart ? data : JSON.stringify(data),
+              body: data === null ? undefined : multipart ? data : JSON.stringify(data),
               signal: AbortSignal.timeout(150000)
             })
             const result = await res.json().catch(() => null)
@@ -105,18 +105,34 @@ jobs:
           assert(headers['Public-Token'])
           const patch = {"whatsNew": "Теперь FT может сам включить точку доступа при запуске CarLife. Включите эту опцию для нужного автомобиля и разрешите отдельную службу спецвозможностей. Телефон должен быть разблокирован. Функция доступна на совместимых устройствах.\n\n• Исправили отображение статуса точки доступа и улучшили повторное подключение по Wi-Fi Direct.\n• Упростили настройку Android Auto. На главной видно, разрешён ли автоматический запуск сервера.\n• Сократили задержку звука при переключении треков. Для каждой машины можно выбрать частоту дискретизации музыки в CarLife.\n• Обновили главный экран и настройки, добавили поиск, новые языки и калибровку касаний.\n• На совместимых магнитолах можно менять масштаб карты двумя пальцами и вызывать голосового помощника кнопкой на руле.", "moderInfo": "Для проверки настроек автомобиль не нужен. Служба автозапуска точки доступа включается по желанию и нажимает выключенный переключатель в настройках на разблокированном телефоне.", "fullDescription": "В автомобиле есть Baidu CarLife или ICCOA Carlink, но нет привычного Android Auto? FT поможет вывести навигацию, музыку и приложения Android-смартфона на штатный экран автомобиля. На совместимых системах для этого не нужно менять магнитолу, перепрошивать её или покупать адаптер.\n\nFT создан автомобилистами для автомобилистов. Все функции FT бесплатны. Без рекламы, подписок и обязательной регистрации.\n\nПОДОЙДЁТ ЛИ FT ДЛЯ ВАШЕГО АВТОМОБИЛЯ\n\nОткройте меню подключения смартфона на экране автомобиля. Найдите Baidu CarLife, CarLife или ICCOA Carlink. Если видите только надпись Carlink, уточните в инструкции к магнитоле, поддерживает ли она ICCOA.\n\nВозможности зависят от комплектации автомобиля и прошивки магнитолы.\n\nANDROID AUTO\n\n• Используйте карты, слушайте музыку и управляйте воспроизведением на большом экране.\n• Приближайте карту двумя пальцами, если магнитола передаёт оба касания.\n• Вызывайте голосового помощника кнопкой на руле.\n• Используйте штатный микрофон, следите за подсказками навигации на приборной панели или проекционном дисплее, если автомобиль это поддерживает.\n• Выберите режим «Только Android Auto», чтобы сразу открывать привычный интерфейс.\n\nПРИЛОЖЕНИЯ ТЕЛЕФОНА НА ЭКРАНЕ АВТОМОБИЛЯ\n\nОткройте Яндекс Навигатор, Яндекс Карты или 2ГИС во весь экран. Или разместите навигатор слева, а музыкальный плеер справа. Можно менять окна местами, регулировать их размер и дублировать экран смартфона.\n\nДля запуска приложений на отдельных виртуальных экранах, в том числе двух приложений при выключенном экране телефона, потребуется однократная настройка через Shizuku или отладку по USB либо Wi-Fi.\n\nРАБОЧИЙ СТОЛ FT\n\n• Настройте фон, цвета и быстрый доступ к любимым приложениям.\n• Добавьте виджеты погоды, скорости, времени, заряда телефона и календаря.\n• Включите автоматическую смену дневной и ночной темы на закате и рассвете.\n• Используйте встроенный плеер и браузер.\n• Поделитесь оформлением с помощью кода или QR-кода.\n\nКАК ПОДКЛЮЧИТЬСЯ\n\nBaidu CarLife — через точку доступа телефона, Wi-Fi Direct с Bluetooth или USB-кабель.\n\nICCOA Carlink — через Bluetooth и Wi-Fi автомобиля. FT поможет найти машину поблизости и запомнит её для повторного подключения.\n\nНАСТРОЙКА ПОД ВАШ АВТОМОБИЛЬ\n\n• Включите автозапуск FT при подключении к Bluetooth автомобиля.\n• Настройте вывод звука и переподключение Bluetooth для звонков.\n• Если касания не попадают по кнопкам, откалибруйте экран и поделитесь калибровкой с другими владельцами.\n• Подберите разрешение, качество изображения и частоту кадров.\n• Назначьте действия кнопкам на руле.\n• Сохраните отдельный профиль для каждой машины в разделе «Мои авто». Настройки можно перенести на другой смартфон с помощью резервной копии.\n\nКОНФИДЕНЦИАЛЬНОСТЬ И РАЗРЕШЕНИЯ\n\nFT работает без root-прав и скрытой аналитики. Телефон подключается напрямую к автомобилю. Профили хранятся на смартфоне. Для виджета погоды используются округлённые координаты. Отправку диагностического отчёта выбираете вы.\n\nПо желанию включите отдельные службы специальных возможностей для управления касаниями и запуска сервера Android Auto. Ещё одна служба может включать точку доступа при запуске CarLife. На разблокированном телефоне она читает окно системных настроек и нажимает переключатель, если точка выключена. Содержимое окна не сохраняется и не передаётся. Поддерживаются некоторые прошивки на русском и английском языках.\n\nFT — независимый проект с открытым исходным кодом. Он не связан с Google, Baidu, Huawei, Toyota или другими производителями. Товарные знаки принадлежат их владельцам.\n\nИсходный код проекта — https://github.com/OneAboveAll1964/ft-app\nИсходный код версии для RuStore — https://github.com/mykolaq/ft-app\n\nДоступность функций зависит от смартфона, версии Android и магнитолы. Поддержка ICCOA Carlink экспериментальная. Настраивайте FT и смотрите видео только на стоянке."}
 
-          const id = 2065024169
-          const path = base.replace('/v1/', '/v2/') + '/' + id
 
-          const previous = await api(base.replace('/v1/', '/v2/') + '/2065021958')
-          assert(previous.versionStatus === 'ARCHIVED')
-          const d = await api(path)
-          assert(Number(d.versionId)===id && d.appName.startsWith('FT') && d.versionStatus==='DRAFT')
-          assert(d.publishType==='INSTANTLY' && d.fileUids.filter(f=>f.type==='SCREENSHOT').length===6)
-          for(const k in patch) assert(d[k]?.replaceAll('\r','').trim()===patch[k],k)
+          const details = id => api(base.replace('/v1/', '/v2/')+'/'+id)
+          const old=await details(2065024169)
+          const verify=d=>{
+            assert(d.appName.startsWith('FT') && d.versionStatus==='DRAFT')
+            assert(d.publishType==='INSTANTLY' && d.fileUids.filter(f=>f.type==='SCREENSHOT').length===6)
+            for(const k in patch) assert(d[k]?.replaceAll('\r','').trim()===patch[k],k)
+          }
+          verify(old)
+          assert(Number(old.versionId)===2065024169 && old.packages.length===0)
+          const history=(await api(base+'?page=0&size=100')).content
+          const active=history.find(v=>v.versionStatus==='ACTIVE')
+          assert(active && !history.some(v=>Number(v.versionCode)>=232))
+          const live=await details(active.versionId)
+          assert(live.fileUids.filter(f=>f.type==='SCREENSHOT').length===6)
+          const payload={...patch,appName:old.appName,shortDescription:old.shortDescription,publishType:'INSTANTLY',partialValue:100}
+          console.log('FT_BACKUP',old.versionId,old.shortDescription.length,old.fileUids.length,active.versionId)
+          await api(base+'/2065024169',null)
+          const created=await api(base,payload)
+          const id=Number(created.versionId??created)
+          console.log('FT_NEW',id)
+          assert(id>0 && id!==2065024169)
+          const path=base.replace('/v1/', '/v2/')+'/'+id
+          const d=await details(id)
+          verify(d)
+          assert(d.appName===old.appName && d.shortDescription===old.shortDescription && Number(d.versionId)===id)
+          console.log('FT_READY',d.versionId,d.publishType,d.fileUids.length)
           const target = a => Number(a.verCode)===232 && a.verName==='4.2.5'
-          assert(d.packages.every(target) && (!d.versionName || d.versionName==='4.2.5'))
-          console.log('FT_READY',d.versionId,d.publishType,d.packages.length)
           assert(d.packages.length===0)
           const file = new FormData()
           file.append('file', new Blob([readFileSync('FT.apk')], {type:'application/vnd.android.package-archive'}), 'FT.apk')
