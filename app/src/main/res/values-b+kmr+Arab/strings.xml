@@ -694,4 +694,8 @@
     <string name="music_rate_about">ئەگەر موزیک د ترومبێلێ دا زۆر هێدی، زۆر لەز یان تێکچووی لێدا، رێژەیەکا دی تاقی بکە. پترییا ترومبێلان 48 کیلۆهێرتز وەردگرن.</string>
     <string name="music_rate_value">%1$s کیلۆهێرتز</string>
     <string name="link_method">رێکا گرێدانێ</string>
+    <string name="auto_hotspot">هۆتسپۆتێ بخۆکار ڤەکە</string>
+    <string name="auto_hotspot_help">د دەستپێکا داهاتی یا FT د ڤی شێوازی دا ڕێکخستنێن هۆتسپۆتێ بۆ دەمەکێ کێم ل سەر تەلەفۆنا ڤەکری دهێنە ڤەکرن. پشتی گەشتێ ب دەستی بکوژینە.</string>
+    <string name="auto_hotspot_permission">خزمەتا دەستگەهشتنێ بۆ هۆتسپۆتێ</string>
+    <string name="auto_hotspot_desc">د دەستپێکا FT دا ئەڤ خزمەتە شاشا ڕێکخستنێن هۆتسپۆتا Android یان Oplus دخوینیت و بتنێ ئەگەر ڤەکوژی بیت پەل دوگمێ دکەت. ئاماژەیان بکار نائینیت و ناڤەڕۆکا شاشێ پاشەکەفت ناکەت و ناهنێریت. پشتەڤانیا ڕێکخستنێن ڕووسی و ئینگلیزی دکەت.</string>
 </resources>

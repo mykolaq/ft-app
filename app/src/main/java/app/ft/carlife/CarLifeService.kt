@@ -1123,6 +1123,16 @@ class CarLifeService : Service() {
                 delay(3_000)
                 RootPrep.poke()
             }
+        } else if (prefs.autoHotspot) {
+            hotspotPreparation = preparationScope.launch {
+                val active = withContext(Dispatchers.IO) {
+                    NetUtil.wifiTetheringActive(this@CarLifeService)
+                        ?: (NetUtil.hotspotIpv4(this@CarLifeService) != null)
+                }
+                if (!active && mode == 0 && prefs.autoHotspot) {
+                    HotspotStarterService.instance.value?.enableHotspot()
+                }
+            }
         }
     }
 
